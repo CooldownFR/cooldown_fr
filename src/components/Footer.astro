@@ -1,0 +1,155 @@
+---
+interface Props {
+  broadcasterName?: string;
+  twitchUrl?: string;
+  youtubeUrl?: string;
+  discordUrl?: string;
+  twitterUrl?: string;
+  instagramUrl?: string;
+  steamUrl?: string;
+  facebookUrl?: string;
+  tiktokUrl?: string;
+}
+
+const {
+  broadcasterName = 'Cooldown.fr',
+  twitchUrl = 'https://twitch.tv/cooldown_tv',
+  youtubeUrl = 'https://youtube.com/c/Cooldown',
+  discordUrl = 'https://discord.gg/ZyEXNeh',
+  twitterUrl = 'https://twitter.com/Cooldownfr',
+  instagramUrl = 'https://instagram.com/cooldownfr',
+  steamUrl = 'https://store.steampowered.com/curator/9692184-Communaut%C3%A9-Cooldown',
+  facebookUrl = 'https://facebook.com/CooldownFR',
+  tiktokUrl = 'https://www.tiktok.com/@cooldownfr',
+} = Astro.props;
+---
+
+<div class="mt-auto">
+  <!-- Silhouette banner graphic from brand assets, sits above the footer -->
+  <div class="w-full overflow-hidden pointer-events-none select-none">
+    <img
+      src="/images/footer_silhouette.svg"
+      alt=""
+      class="w-full h-auto block"
+    />
+  </div>
+
+<footer class="relative bg-[#11234b]/90 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+    <!-- Brand & Attribution -->
+    <div class="flex flex-col items-center md:items-start gap-1.5 text-center md:text-left">
+      <div class="flex items-center gap-2.5">
+        <img src="/logo/cooldown_white.webp" alt={broadcasterName} class="h-5 w-auto" />
+        <span class="text-zinc-400 text-xs">•</span>
+        <span class="text-xs font-semibold text-zinc-300">Communauté unie par le jeu</span>
+      </div>
+      <p class="text-xs text-zinc-400 max-w-md">
+        Média associatif dédié au jeu vidéo, à la pop-culture et aux jeux indépendants.
+      </p>
+    </div>
+
+    <!-- Social & Community Links -->
+    <div class="flex items-center flex-wrap justify-center gap-3">
+      <!-- Twitch -->
+      <a
+        href={twitchUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-twitch/20 text-zinc-300 hover:text-white border border-twitch/20 hover:border-twitch transition-all"
+        title="Twitch (cooldown_tv)"
+      >
+        <img src="/icons/twitch.svg" alt="Twitch" class="w-4 h-4" />
+      </a>
+
+      <!-- YouTube -->
+      <a
+        href={youtubeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-youtube/20 text-zinc-300 hover:text-white border border-youtube/20 hover:border-youtube transition-all"
+        title="YouTube (Cooldown)"
+      >
+        <img src="/icons/YouTube.svg" alt="YouTube" class="w-4 h-4" />
+      </a>
+
+      <!-- Discord -->
+      <a
+        href={discordUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#5865F2]/20 text-zinc-300 hover:text-white border border-[#5865F2]/20 hover:border-[#5865F2] transition-all"
+        title="Discord Cooldown"
+      >
+        <img src="/icons/Discord.svg" alt="Discord" class="w-4 h-4" />
+      </a>
+
+      <!-- Twitter / X -->
+      <a
+        href={twitterUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#1DA1F2]/20 text-zinc-300 hover:text-white border border-[#1DA1F2]/20 hover:border-[#1DA1F2] transition-all"
+        title="X (Twitter)"
+      >
+        <img src="/icons/Twitter.svg" alt="X" class="w-4 h-4" />
+      </a>
+
+      <!-- Instagram -->
+      <a
+        href={instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#E1306C]/20 text-zinc-300 hover:text-white border border-[#E1306C]/20 hover:border-[#E1306C] transition-all"
+        title="Instagram"
+      >
+        <img src="/icons/Instagram.svg" alt="Instagram" class="w-4 h-4" />
+      </a>
+
+      <!-- Facebook -->
+      <a
+        href={facebookUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#1877F2]/20 text-zinc-300 hover:text-white border border-[#1877F2]/20 hover:border-[#1877F2] transition-all"
+        title="Facebook"
+      >
+        <img src="/icons/Facebook.svg" alt="Facebook" class="w-4 h-4" />
+      </a>
+
+      <!-- TikTok -->
+      <a
+        href={tiktokUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-white/10 text-zinc-300 hover:text-white border border-white/10 hover:border-white/30 transition-all"
+        title="TikTok"
+      >
+        <img src="/icons/tiktok.svg" alt="TikTok" class="w-4 h-4" />
+      </a>
+
+      <!-- Steam -->
+      <a
+        href={steamUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#171a21]/50 text-zinc-300 hover:text-white border border-white/10 hover:border-white/30 transition-all"
+        title="Steam (Communauté Cooldown)"
+      >
+        <img src="/icons/Steam.svg" alt="Steam" class="w-4 h-4" />
+      </a>
+
+      <!-- Back to top -->
+      <a
+        href="#top"
+        class="px-3 py-2 rounded-xl bg-[#15172e] hover:bg-[#008bfe] text-zinc-400 hover:text-white border border-[#008bfe]/20 text-xs font-semibold transition-all flex items-center gap-1.5 ml-2"
+        aria-label="Retour en haut"
+      >
+        <span>Haut</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+</div>

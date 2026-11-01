@@ -1,0 +1,242 @@
+---
+export const prerender = false;
+
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LiveBanner from '../components/LiveBanner.astro';
+import VideoCard from '../components/VideoCard.astro';
+import ScheduleCard from '../components/ScheduleCard.astro';
+import MediaFilterTabs from '../components/MediaFilterTabs.astro';
+import MediaPlayerModal from '../components/MediaPlayerModal.astro';
+import { GET as getTwitchData } from './api/twitch';
+import { GET as getYouTubeData } from './api/youtube';
+import type {
+  TwitchApiResponse,
+  YouTubeApiResponse,
+  UnifiedMediaItem,
+} from '../types/media';
+
+// Execute the backend API endpoints server-side
+let twitchData: TwitchApiResponse;
+let youtubeData: YouTubeApiResponse;
+
+try {
+  const twitchResponse = await getTwitchData(Astro as any);
+  twitchData = (await twitchResponse.json()) as TwitchApiResponse;
+} catch (e: any) {
+  console.error('Failed to load Twitch API data:', e);
+  twitchData = {
+    success: false,
+    clips: [],
+    vods: [],
+    schedule: { segments: [], vacation: null },
+    isLive: false,
+    liveStream: null,
+    error: e.message,
+  };
+}
+
+try {
+  const youtubeResponse = await getYouTubeData(Astro as any);
+  youtubeData = (await youtubeResponse.json()) as YouTubeApiResponse;
+} catch (e: any) {
+  console.error('Failed to load YouTube API data:', e);
+  youtubeData = {
+    success: false,
+    videos: [],
+    error: e.message,
+  };
+}
+
+// Let the CDN serve the rendered page briefly, so most visits don't re-run the API aggregation.
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+
+// Format items into a unified list (schedule is separate — not a media card)
+const youtubeItems: UnifiedMediaItem[] = (youtubeData.videos || []).map((v) => ({
+  id: `yt-${v.videoId}`,
+  platform: 'youtube',
+  title: v.title,
+  description: v.description,
+  thumbnail: v.thumbnail,
+  publishedAt: v.publishedAt,
+  url: v.url,
+  embedId: v.videoId,
+  duration: v.duration,
+}));
+
+const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).map((v) => ({
+  id: `vod-${v.id}`,
+  platform: 'twitch-vod',
+  title: v.title,
+  description: v.description,
+  thumbnail: v.thumbnailUrl,
+  publishedAt: v.publishedAt || v.createdAt,
+  url: v.url,
+  embedId: v.id,
+  viewCount: v.viewCount,
+  duration: v.duration,
+}));
+
+const twitchClipItems: UnifiedMediaItem[] = (twitchData.clips || []).map((c) => ({
+  id: `clip-${c.id}`,
+  platform: 'twitch-clip',
+  title: c.title,
+  thumbnail: c.thumbnailUrl,
+  publishedAt: c.createdAt,
+  url: c.url,
+  embedId: c.id,
+  viewCount: c.viewCount,
+  duration: c.duration,
+  creatorName: c.creatorName,
+}));
+
+// Combine and sort chronologically (most recent first)
+const allMedia: UnifiedMediaItem[] = [
+  ...youtubeItems,
+  ...twitchVodItems,
+  ...twitchClipItems,
+].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+const scheduleSegments = twitchData.schedule?.segments || [];
+
+// True when the source has more items than the fetch limit returned (shown as "+" on the tabs).
+const hasMoreYoutube = youtubeData.hasMore ?? false;
+const hasMoreVods = twitchData.hasMoreVods ?? false;
+const hasMoreClips = twitchData.hasMoreClips ?? false;
+
+const broadcaster = twitchData.broadcaster;
+const channelName = broadcaster?.displayName || 'Cooldown.fr';
+const twitchUrl = broadcaster?.login
+  ? `https://twitch.tv/${broadcaster.login}`
+  : 'https://twitch.tv/cooldown_tv';
+const youtubeUrl = youtubeData.channel?.id
+  ? `https://youtube.com/channel/${youtubeData.channel.id}`
+  : 'https://youtube.com/c/Cooldown';
+---
+
+<Layout
+  title={`${channelName} — Communauté unie par le jeu`}
+  description={`Retrouvez les vidéos YouTube, replays Twitch et meilleurs clips de ${channelName}.`}
+>
+  <div class="min-h-screen flex flex-col" id="top">
+    <!-- Header -->
+    <Header
+      isLive={twitchData.isLive}
+      broadcasterName={channelName}
+      twitchUrl={twitchUrl}
+      youtubeUrl={youtubeUrl}
+    />
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <!-- Live Stream or Channel Hero Banner -->
+      <LiveBanner
+        isLive={twitchData.isLive}
+        liveStream={twitchData.liveStream}
+        broadcaster={broadcaster}
+      />
+
+      <!-- Stream Schedule — always visible when segments exist, never hidden by media filters -->
+      {scheduleSegments.length > 0 && (
+        <section class="rounded-3xl overflow-hidden border border-[#008bfe]/25 p-6 md:p-8 bg-gradient-to-br from-[#11234b]/90 via-[#11234b]/60 to-[#15172e] shadow-xl space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-[#008bfe] animate-pulse"></span>
+              <h2 class="text-lg md:text-xl font-black text-white tracking-tight">
+                Planning des Streams &amp; Émissions
+              </h2>
+            </div>
+            <a
+              href={twitchUrl + '/schedule'}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs text-[#38a5ff] hover:text-white font-semibold transition-colors flex items-center gap-1"
+            >
+              <span>Calendrier complet sur Twitch</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {scheduleSegments.map((segment) => (
+              <ScheduleCard segment={segment} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Media Feed Section -->
+      <section id="media-feed" class="space-y-6">
+        <!-- Filter Tabs & Search (no planning tab) -->
+        <MediaFilterTabs
+          totalAll={allMedia.length}
+          totalYoutube={youtubeItems.length}
+          totalVods={twitchVodItems.length}
+          totalClips={twitchClipItems.length}
+          hasMoreAll={hasMoreYoutube || hasMoreVods || hasMoreClips}
+          hasMoreYoutube={hasMoreYoutube}
+          hasMoreVods={hasMoreVods}
+          hasMoreClips={hasMoreClips}
+        />
+
+        <!-- Media Grid -->
+        <div id="video-grid-section">
+          {allMedia.length > 0 ? (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {allMedia.map((item) => (
+                <VideoCard item={item} />
+              ))}
+            </div>
+          ) : (
+            <div class="text-center py-16 rounded-2xl glass-card space-y-3">
+              <div class="w-12 h-12 rounded-full bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="text-base font-semibold text-white">Aucune vidéo trouvée</h3>
+              <p class="text-xs text-zinc-400 max-w-sm mx-auto">
+                Aucun média n'a été récupéré pour l'instant. Configurez vos identifiants dans <code class="text-purple-300">.env</code>.
+              </p>
+            </div>
+          )}
+          <div class="flex justify-center pt-8">
+            <button
+              type="button"
+              id="load-more-btn"
+              class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30 hover:bg-[#38a5ff] transition-all"
+            >
+              Voir plus de médias
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State for Filters/Search -->
+        <div id="media-empty-state" class="hidden text-center py-16 rounded-2xl glass-card space-y-3">
+          <div class="w-12 h-12 rounded-full bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-white">Aucun résultat</h3>
+          <p class="text-xs text-zinc-400">
+            Aucun contenu ne correspond à votre recherche. Essayez un autre mot-clé ou filtre.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <Footer
+      broadcasterName={channelName}
+      twitchUrl={twitchUrl}
+      youtubeUrl={youtubeUrl}
+    />
+
+    <!-- Interactive Media Player Modal -->
+    <MediaPlayerModal />
+  </div>
+</Layout>

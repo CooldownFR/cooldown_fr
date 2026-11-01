@@ -1,0 +1,161 @@
+---
+interface Props {
+  totalAll: number;
+  totalYoutube: number;
+  totalVods: number;
+  totalClips: number;
+  hasMoreAll?: boolean;
+  hasMoreYoutube?: boolean;
+  hasMoreVods?: boolean;
+  hasMoreClips?: boolean;
+}
+
+const {
+  totalAll,
+  totalYoutube,
+  totalVods,
+  totalClips,
+  hasMoreAll = false,
+  hasMoreYoutube = false,
+  hasMoreVods = false,
+  hasMoreClips = false,
+} = Astro.props;
+---
+
+<div class="w-full flex items-center justify-between flex-wrap gap-4 border-b border-[#008bfe]/20 pb-4">
+  <!-- Tabs Navigation -->
+  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full sm:w-auto" id="media-filter-buttons" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      aria-selected="true"
+      data-filter="all"
+      class="filter-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30"
+    >
+      Tous les médias ({totalAll}{hasMoreAll ? '+' : ''})
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      data-filter="youtube"
+      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+    >
+      <span class="w-2 h-2 rounded-full bg-youtube"></span>
+      YouTube ({totalYoutube}{hasMoreYoutube ? '+' : ''})
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      data-filter="twitch-vod"
+      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+    >
+      <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+      Replays Twitch ({totalVods}{hasMoreVods ? '+' : ''})
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      data-filter="twitch-clip"
+      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+    >
+      <span class="w-2 h-2 rounded-full bg-[#008bfe]"></span>
+      Clips ({totalClips}{hasMoreClips ? '+' : ''})
+    </button>
+
+    </button>
+  </div>
+
+  <!-- Search / Quick Filter Input -->
+  <div class="relative w-full sm:w-64">
+    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <img src="/icons/Loupe.svg" alt="" class="w-3.5 h-3.5 opacity-60" />
+    </div>
+    <input
+      type="text"
+      id="media-search-input"
+      placeholder="Rechercher une vidéo, un clip..."
+      class="w-full pl-9 pr-3 py-2 text-xs bg-[#11234b]/80 border border-[#008bfe]/25 rounded-xl text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#008bfe] focus:border-transparent transition-all"
+    />
+  </div>
+</div>
+
+<script>
+  const PAGE_SIZE = 12;
+
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-tab-btn');
+  const mediaCards = document.querySelectorAll<HTMLElement>('[data-media-item]');
+  const videoGridSection = document.getElementById('video-grid-section');
+  const emptyState = document.getElementById('media-empty-state');
+  const loadMoreBtn = document.getElementById('load-more-btn');
+  const searchInput = document.getElementById('media-search-input') as HTMLInputElement | null;
+
+  let currentFilter = 'all';
+  let searchQuery = '';
+  let visibleLimit = PAGE_SIZE;
+
+  function applyFilters() {
+    let matchCount = 0;
+
+    mediaCards.forEach((card) => {
+      const platform = card.getAttribute('data-platform-type');
+      const title = (card.querySelector('h3')?.textContent || '').toLowerCase();
+
+      const matchesFilter = currentFilter === 'all' || currentFilter === platform;
+      const matchesSearch = searchQuery === '' || title.includes(searchQuery.toLowerCase());
+
+      if (matchesFilter && matchesSearch) {
+        matchCount++;
+        card.style.display = matchCount <= visibleLimit ? '' : 'none';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (videoGridSection) videoGridSection.style.display = '';
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', matchCount > 0);
+    }
+
+    if (loadMoreBtn) {
+      loadMoreBtn.classList.toggle('hidden', matchCount <= visibleLimit);
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach((b) => {
+        b.classList.remove('active', 'bg-[#008bfe]', 'text-white', 'shadow-md', 'shadow-[#008bfe]/30', 'font-bold');
+        b.classList.add('text-zinc-300', 'hover:text-white', 'hover:bg-[#11234b]');
+        b.setAttribute('aria-selected', 'false');
+      });
+
+      btn.classList.add('active', 'bg-[#008bfe]', 'text-white', 'shadow-md', 'shadow-[#008bfe]/30', 'font-bold');
+      btn.classList.remove('text-zinc-300', 'hover:text-white', 'hover:bg-[#11234b]');
+      btn.setAttribute('aria-selected', 'true');
+
+      currentFilter = btn.getAttribute('data-filter') || 'all';
+      visibleLimit = PAGE_SIZE;
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = (e.target as HTMLInputElement).value.trim();
+    visibleLimit = PAGE_SIZE;
+    applyFilters();
+  });
+
+  loadMoreBtn?.addEventListener('click', () => {
+    visibleLimit += PAGE_SIZE;
+    applyFilters();
+  });
+
+  applyFilters();
+</script>

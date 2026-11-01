@@ -1,0 +1,82 @@
+---
+interface Props {
+  isLive?: boolean;
+  broadcasterName?: string;
+  twitchUrl?: string;
+  youtubeUrl?: string;
+  discordUrl?: string;
+}
+
+const {
+  isLive = false,
+  broadcasterName = 'Cooldown.fr',
+  twitchUrl = 'https://twitch.tv/cooldown_tv',
+  youtubeUrl = 'https://youtube.com/c/Cooldown',
+  discordUrl = 'https://discord.gg/ZyEXNeh',
+} = Astro.props;
+---
+
+<header class="sticky top-0 z-40 w-full glass-panel border-b border-[#008bfe]/20 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo -->
+    <a href="/" class="flex items-center gap-3.5 group">
+      <img
+        src="/logo/cooldown_white.webp"
+        alt={broadcasterName}
+        class="h-8 w-auto object-contain transition-transform group-hover:scale-105"
+      />
+      <div class="hidden sm:flex flex-col pl-3 border-l border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-sm tracking-tight text-white group-hover:text-[#008bfe] transition-colors">
+            Communauté unie par le jeu
+          </span>
+          {isLive && (
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white animate-pulse">
+              <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              EN DIRECT
+            </span>
+          )}
+        </div>
+      </div>
+    </a>
+
+    <!-- Navigation / Social Links -->
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <!-- Discord Link -->
+      <a
+        href={discordUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#5865F2]/15 text-[#8891f5] hover:bg-[#5865F2] hover:text-white border border-[#5865F2]/30 hover:border-[#5865F2] transition-all duration-200"
+        title="Rejoindre le Discord"
+      >
+        <img src="/icons/Discord.svg" alt="" class="w-3.5 h-3.5" />
+        <span class="hidden lg:inline">Discord</span>
+      </a>
+
+      <!-- Twitch Button -->
+      <a
+        href={twitchUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-twitch/15 text-twitch-light hover:bg-twitch hover:text-white border border-twitch/30 hover:border-twitch transition-all duration-200"
+        title="Chaîne Twitch (cooldown_tv)"
+      >
+        <img src="/icons/twitch.svg" alt="" class="w-3.5 h-3.5" />
+        <span class="hidden sm:inline">Twitch</span>
+      </a>
+
+      <!-- YouTube Button -->
+      <a
+        href={youtubeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-youtube/15 text-youtube-light hover:bg-youtube hover:text-white border border-youtube/30 hover:border-youtube transition-all duration-200"
+        title="Chaîne YouTube"
+      >
+        <img src="/icons/YouTube.svg" alt="" class="w-3.5 h-3.5" />
+        <span class="hidden sm:inline">YouTube</span>
+      </a>
+    </div>
+  </div>
+</header>

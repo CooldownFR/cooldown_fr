@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = 'Cooldown.fr — Communauté unie par le jeu',
+  description = 'Retrouvez les vidéos YouTube, replays Twitch, meilleurs clips et le planning des streams de Cooldown.',
+  image = '/images/cooldown_tv.webp',
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+const imageUrl = new URL(image, siteUrl).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl.origin}/#website`,
+      url: siteUrl.origin,
+      name: 'Cooldown.fr',
+      inLanguage: 'fr-FR',
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl.origin}/#organization`,
+      name: 'Cooldown.fr',
+      url: siteUrl.origin,
+      logo: new URL('/favicons/cooldown_512.png', siteUrl).href,
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="fr" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#008bfe" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicons/cooldown_32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicons/cooldown_192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/cooldown_180.png" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <link rel="preconnect" href="https://static-cdn.jtvnw.net" />
+    <link rel="dns-prefetch" href="https://player.twitch.tv" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO & Metadata -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Cooldown.fr" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Twitch Embedded Player Interactive SDK -->
+    <script src="https://player.twitch.tv/js/embed/v1.js" async></script>
+  </head>
+  <body class="bg-[#15172e] text-zinc-100 min-h-screen flex flex-col selection:bg-[#008bfe] selection:text-white">
+    <slot />
+  </body>
+</html>
