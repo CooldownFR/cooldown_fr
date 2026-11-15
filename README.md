@@ -21,7 +21,7 @@ Ce projet centralise en temps réel les contenus de la chaîne **Twitch (`cooldo
   - Récupération des **10 derniers Clips** (`/helix/clips`).
   - Récupération des **10 derniers Replays / VODs** (`/helix/videos`).
   - Récupération du **planning des streams** (`/helix/schedule`) avec gestion robuste du code HTTP 404 si le calendrier n'est pas encore renseigné.
-  - Détection automatique du statut en direct : bandeau animé *EN DIRECT* et compteur de spectateurs lorsque la chaîne stream.
+  - Détection automatique du statut en direct : bandeau animé *EN DIRECT* et lien vers la chaîne Twitch.
 - 🔴 **Intégration YouTube (`/api/youtube`)** :
   - Conversion automatique de l'ID de chaîne (`UC...` $\to$ `UU...`) pour cibler la playlist des vidéos publiées.
   - Récupération des **10 vidéos les plus récentes** via YouTube Data API v3.
