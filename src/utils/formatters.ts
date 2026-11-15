@@ -1,17 +1,6 @@
 /**
- * Utility functions for formatting view counts, dates, and durations (French / International)
+ * Utility functions for formatting durations and dates (French / International)
  */
-
-export function formatViewCount(views: number | undefined): string {
-  if (views === undefined || views === null) return '0 vue';
-  if (views >= 1_000_000) {
-    return `${(views / 1_000_000).toFixed(1).replace(/\.0$/, '')} M de vues`;
-  }
-  if (views >= 1_000) {
-    return `${(views / 1_000).toFixed(1).replace(/\.0$/, '')} k vues`;
-  }
-  return `${views} vue${views > 1 ? 's' : ''}`;
-}
 
 export function formatDuration(duration: string | number | undefined): string {
   if (!duration) return '';

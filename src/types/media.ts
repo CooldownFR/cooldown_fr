@@ -5,12 +5,7 @@
 export interface TwitchClip {
   id: string;
   url: string;
-  embedUrl: string;
-  broadcasterId: string;
-  broadcasterName: string;
   creatorName: string;
-  videoId: string;
-  gameId: string;
   title: string;
   viewCount: number;
   createdAt: string;
@@ -20,20 +15,13 @@ export interface TwitchClip {
 
 export interface TwitchVod {
   id: string;
-  streamId: string;
-  userId: string;
-  userLogin: string;
-  userName: string;
   title: string;
   description: string;
   createdAt: string;
   publishedAt: string;
   url: string;
   thumbnailUrl: string;
-  viewable: string;
   viewCount: number;
-  language: string;
-  type: string; // "archive", "highlight", "upload"
   duration: string; // e.g. "3h24m10s"
 }
 
@@ -42,9 +30,7 @@ export interface TwitchScheduleSegment {
   startTime: string;
   endTime: string;
   title: string;
-  canceledUntil?: string | null;
   categoryName?: string;
-  categoryId?: string;
   isRecurring: boolean;
 }
 
@@ -54,8 +40,6 @@ export interface TwitchScheduleData {
     startTime: string;
     endTime: string;
   } | null;
-  broadcasterId?: string;
-  broadcasterName?: string;
 }
 
 export interface TwitchBroadcaster {
@@ -64,16 +48,12 @@ export interface TwitchBroadcaster {
   displayName: string;
   profileImageUrl: string;
   description: string;
-  offlineImageUrl?: string;
 }
 
 export interface TwitchLiveStream {
   id: string;
-  userId: string;
-  userName: string;
   gameName: string;
   title: string;
-  viewerCount: number;
   startedAt: string;
   thumbnailUrl: string;
 }
@@ -101,12 +81,9 @@ export interface YouTubeVideo {
   url: string;
   duration?: number; // in seconds
 }
+
+export interface YouTubeChannelInfo {
   id: string;
-  title: string;
-  customUrl?: string;
-  avatarUrl?: string;
-  subscriberCount?: string;
-  videoCount?: string;
 }
 
 export interface YouTubeApiResponse {
@@ -114,7 +91,6 @@ export interface YouTubeApiResponse {
   channel?: YouTubeChannelInfo;
   videos: YouTubeVideo[];
   hasMore?: boolean;
-  isMock?: boolean;
   error?: string;
 }
 

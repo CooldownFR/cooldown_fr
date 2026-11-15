@@ -187,9 +187,6 @@
       } else if (platform === 'twitch-vod') {
         platformBadge.textContent = 'Replay Twitch';
         platformBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-twitch-dark text-purple-200 border border-purple-500/40';
-      } else if (platform === 'twitch-live') {
-        platformBadge.textContent = 'EN DIRECT';
-        platformBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600 text-white animate-pulse';
       }
     }
 
@@ -233,30 +230,6 @@
       }
     }
 
-    // 4. Twitch Live Stream using Twitch Embedded Player SDK
-    else if (platform === 'twitch-live' && twitchSdkContainer) {
-      twitchSdkContainer.classList.remove('hidden');
-
-      if (typeof Twitch !== 'undefined' && Twitch.Player) {
-        try {
-          currentTwitchPlayerInstance = new Twitch.Player('twitch-sdk-container', {
-            channel: embedId,
-            width: '100%',
-            height: '100%',
-            autoplay: true,
-            parent: [parentDomain],
-          });
-          currentTwitchPlayerInstance.addEventListener(Twitch.Player.READY, () => {
-            if (loadingSpinner) loadingSpinner.classList.add('hidden');
-          });
-        } catch (err) {
-          fallbackTwitchChannelIframe(embedId, parentDomain);
-        }
-      } else {
-        fallbackTwitchChannelIframe(embedId, parentDomain);
-      }
-    }
-
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.classList.add('overflow-hidden');
@@ -265,13 +238,6 @@
   function fallbackTwitchVodIframe(vodId: string, parentDomain: string) {
     if (!twitchClipIframe) return;
     twitchClipIframe.src = `https://player.twitch.tv/?video=${encodeURIComponent(vodId)}&parent=${parentDomain}&autoplay=true`;
-    twitchClipIframe.classList.remove('hidden');
-    if (loadingSpinner) loadingSpinner.classList.add('hidden');
-  }
-
-  function fallbackTwitchChannelIframe(channelName: string, parentDomain: string) {
-    if (!twitchClipIframe) return;
-    twitchClipIframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(channelName)}&parent=${parentDomain}&autoplay=true`;
     twitchClipIframe.classList.remove('hidden');
     if (loadingSpinner) loadingSpinner.classList.add('hidden');
   }

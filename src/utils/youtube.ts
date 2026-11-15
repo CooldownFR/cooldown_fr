@@ -4,7 +4,6 @@
  */
 
 import type {
-  YouTubeApiResponse,
   YouTubeVideo,
   YouTubeChannelInfo,
 } from '../types/media';
@@ -120,7 +119,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
     .filter((id: string | undefined): id is string => !!id);
 
   // playlistItems does not expose durations, so query the videos endpoint in batches of 50, in parallel.
-  const durationById = new Map<string, number>();
+  const durationById = new Map<string, number | undefined>();
   const batches: string[][] = [];
   for (let i = 0; i < videoIds.length; i += YOUTUBE_API_MAX_RESULTS) {
     batches.push(videoIds.slice(i, i + YOUTUBE_API_MAX_RESULTS));
@@ -144,7 +143,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
   );
 
   const videos: YouTubeVideo[] = rawItems
-    .map((item: any) => {
+    .map((item: any): YouTubeVideo | null => {
       const snippet = item.snippet;
       const videoId =
         item.contentDetails?.videoId || snippet?.resourceId?.videoId;
@@ -167,25 +166,17 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
     })
     .filter((v: YouTubeVideo | null): v is YouTubeVideo => v !== null);
 
-  // Optional: Fetch Channel details (title, avatar, stats)
+  // Channel details: only the channel id is used (to link to the YouTube channel)
   let channelInfo: YouTubeChannelInfo | undefined = undefined;
   try {
-    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${encodeURIComponent(
+    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&id=${encodeURIComponent(
       channelId
     )}&key=${encodeURIComponent(apiKey)}`;
     const chanRes = await fetch(channelUrl);
     if (chanRes.ok) {
       const chanData = await chanRes.json();
       if (chanData.items && chanData.items.length > 0) {
-        const item = chanData.items[0];
-        channelInfo = {
-          id: item.id,
-          title: item.snippet?.title || '',
-          customUrl: item.snippet?.customUrl || '',
-          avatarUrl: item.snippet?.thumbnails?.high?.url || item.snippet?.thumbnails?.default?.url || '',
-          subscriberCount: item.statistics?.subscriberCount || '0',
-          videoCount: item.statistics?.videoCount || '0',
-        };
+        channelInfo = { id: chanData.items[0].id };
       }
     }
   } catch (err) {
@@ -195,70 +186,4 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
   return { videos, channel: channelInfo, hasMore };
 }
 
-/**
- * High-quality mock data for demo/preview when YouTube API credentials are not yet configured.
- */
-export function getMockYouTubeData(): YouTubeApiResponse {
-  const now = new Date();
-
-  return {
-    success: true,
-    isMock: true,
-    channel: {
-      id: 'UC_cooldown_channel_id',
-      title: 'Cooldown',
-      customUrl: '@cooldownfr',
-      avatarUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=80',
-      subscriberCount: '24500',
-      videoCount: '192',
-    },
-    videos: [
-      {
-        id: 'yt-item-1',
-        videoId: 'dQw4w9WgXcQ',
-        title: 'EARLY GAMER : Les 5 meilleurs jeux indés & accès anticipés à ne pas manquer !',
-        description: 'Sélection des meilleures sorties indépendantes du moment, gameplay et avis complet de l\'équipe Cooldown.',
-        publishedAt: new Date(now.getTime() - 24 * 3600 * 1000).toISOString(),
-        thumbnail: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80',
-        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      },
-      {
-        id: 'yt-item-2',
-        videoId: 'L_LUpnjgPso',
-        title: 'TEST COMPLET : Ce RPG indépendant est-il le chef-d\'œuvre inattendu de l\'année ?',
-        description: 'Test en profondeur des mécaniques, de la narration, des graphismes et de la bande originale.',
-        publishedAt: new Date(now.getTime() - 4 * 24 * 3600 * 1000).toISOString(),
-        thumbnail: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
-        url: 'https://www.youtube.com/watch?v=L_LUpnjgPso',
-      },
-      {
-        id: 'yt-item-3',
-        videoId: 'kJQP7kiw5Fk',
-        title: 'BEST-OF COOLDOWN TV : Les fous rires et moments cultes en live !',
-        description: 'Compilation des moments les plus drôles, fails mémorables et victoires improbables en direct.',
-        publishedAt: new Date(now.getTime() - 8 * 24 * 3600 * 1000).toISOString(),
-        thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80',
-        url: 'https://www.youtube.com/watch?v=kJQP7kiw5Fk',
-      },
-      {
-        id: 'yt-item-4',
-        videoId: 'fJ9rUzIMcZQ',
-        title: 'DOSSIER : Pourquoi les jeux de survie coopératifs fascinent autant ?',
-        description: 'Analyse sociologique et technique du phénomène des jeux coopératifs dans l\'univers gaming contemporain.',
-        publishedAt: new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString(),
-        thumbnail: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&auto=format&fit=crop&q=80',
-        url: 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ',
-      },
-      {
-        id: 'yt-item-5',
-        videoId: 'ZbZSe6N_BXs',
-        title: 'GUIDE & ASTUCES : Bien débuter et maîtriser les bases du jeu',
-        description: 'Tutoriel complet pas à pas pour progresser rapidement sans perdre de temps.',
-        publishedAt: new Date(now.getTime() - 21 * 24 * 3600 * 1000).toISOString(),
-        thumbnail: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80',
-        url: 'https://www.youtube.com/watch?v=ZbZSe6N_BXs',
-      },
-    ],
-  };
-}
 
