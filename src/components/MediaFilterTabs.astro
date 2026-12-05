@@ -4,10 +4,6 @@ interface Props {
   totalYoutube: number;
   totalVods: number;
   totalClips: number;
-  hasMoreAll?: boolean;
-  hasMoreYoutube?: boolean;
-  hasMoreVods?: boolean;
-  hasMoreClips?: boolean;
 }
 
 const {
@@ -15,10 +11,6 @@ const {
   totalYoutube,
   totalVods,
   totalClips,
-  hasMoreAll = false,
-  hasMoreYoutube = false,
-  hasMoreVods = false,
-  hasMoreClips = false,
 } = Astro.props;
 ---
 
@@ -32,7 +24,7 @@ const {
       data-filter="all"
       class="filter-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30"
     >
-      Tous les médias ({totalAll}{hasMoreAll ? '+' : ''})
+      Tous les médias ({totalAll})
     </button>
 
     <button
@@ -43,7 +35,7 @@ const {
       class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
     >
       <span class="w-2 h-2 rounded-full bg-youtube"></span>
-      YouTube ({totalYoutube}{hasMoreYoutube ? '+' : ''})
+      YouTube ({totalYoutube})
     </button>
 
     <button
@@ -54,7 +46,7 @@ const {
       class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
     >
       <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-      Replays Twitch ({totalVods}{hasMoreVods ? '+' : ''})
+      Replays Twitch ({totalVods})
     </button>
 
     <button
@@ -65,7 +57,7 @@ const {
       class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
     >
       <span class="w-2 h-2 rounded-full bg-[#008bfe]"></span>
-      Clips ({totalClips}{hasMoreClips ? '+' : ''})
+      Clips ({totalClips})
     </button>
   </div>
 
@@ -84,45 +76,43 @@ const {
 </div>
 
 <script>
-  const PAGE_SIZE = 12;
-
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-tab-btn');
   const mediaCards = document.querySelectorAll<HTMLElement>('[data-media-item]');
-  const videoGridSection = document.getElementById('video-grid-section');
   const emptyState = document.getElementById('media-empty-state');
-  const loadMoreBtn = document.getElementById('load-more-btn');
   const searchInput = document.getElementById('media-search-input') as HTMLInputElement | null;
 
   let currentFilter = 'all';
   let searchQuery = '';
-  let visibleLimit = PAGE_SIZE;
 
   function applyFilters() {
-    let matchCount = 0;
+    let visibleCount = 0;
 
     mediaCards.forEach((card) => {
       const platform = card.getAttribute('data-platform-type');
       const title = (card.querySelector('h3')?.textContent || '').toLowerCase();
 
-      const matchesFilter = currentFilter === 'all' || currentFilter === platform;
-      const matchesSearch = searchQuery === '' || title.includes(searchQuery.toLowerCase());
+      const matchesFilter =
+        currentFilter === 'all' ||
+        currentFilter === platform;
+
+      const matchesSearch =
+        searchQuery === '' || title.includes(searchQuery.toLowerCase());
 
       if (matchesFilter && matchesSearch) {
-        matchCount++;
-        card.style.display = matchCount <= visibleLimit ? '' : 'none';
+        card.style.display = '';
+        visibleCount++;
       } else {
         card.style.display = 'none';
       }
     });
 
-    if (videoGridSection) videoGridSection.style.display = '';
-
+    // Toggle Empty state
     if (emptyState) {
-      emptyState.classList.toggle('hidden', matchCount > 0);
-    }
-
-    if (loadMoreBtn) {
-      loadMoreBtn.classList.toggle('hidden', matchCount <= visibleLimit);
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
     }
   }
 
@@ -139,21 +129,12 @@ const {
       btn.setAttribute('aria-selected', 'true');
 
       currentFilter = btn.getAttribute('data-filter') || 'all';
-      visibleLimit = PAGE_SIZE;
       applyFilters();
     });
   });
 
   searchInput?.addEventListener('input', (e) => {
     searchQuery = (e.target as HTMLInputElement).value.trim();
-    visibleLimit = PAGE_SIZE;
     applyFilters();
   });
-
-  loadMoreBtn?.addEventListener('click', () => {
-    visibleLimit += PAGE_SIZE;
-    applyFilters();
-  });
-
-  applyFilters();
 </script>

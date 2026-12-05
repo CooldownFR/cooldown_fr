@@ -49,9 +49,6 @@ try {
   };
 }
 
-// Let the CDN serve the rendered page briefly, so most visits don't re-run the API aggregation.
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-
 // Format items into a unified list (schedule is separate — not a media card)
 const youtubeItems: UnifiedMediaItem[] = (youtubeData.videos || []).map((v) => ({
   id: `yt-${v.videoId}`,
@@ -62,7 +59,6 @@ const youtubeItems: UnifiedMediaItem[] = (youtubeData.videos || []).map((v) => (
   publishedAt: v.publishedAt,
   url: v.url,
   embedId: v.videoId,
-  duration: v.duration,
 }));
 
 const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).map((v) => ({
@@ -100,11 +96,6 @@ const allMedia: UnifiedMediaItem[] = [
 
 const scheduleSegments = twitchData.schedule?.segments || [];
 
-// True when the source has more items than the fetch limit returned (shown as "+" on the tabs).
-const hasMoreYoutube = youtubeData.hasMore ?? false;
-const hasMoreVods = twitchData.hasMoreVods ?? false;
-const hasMoreClips = twitchData.hasMoreClips ?? false;
-
 const broadcaster = twitchData.broadcaster;
 const channelName = broadcaster?.displayName || 'Cooldown.fr';
 const twitchUrl = broadcaster?.login
@@ -137,7 +128,7 @@ const youtubeUrl = youtubeData.channel?.id
         broadcaster={broadcaster}
       />
 
-      <!-- Stream Schedule — always visible when segments exist, never hidden by media filters -->
+      <!-- Stream Schedule — always visible when segments exist, unaffected by media filters -->
       {scheduleSegments.length > 0 && (
         <section class="rounded-3xl overflow-hidden border border-[#008bfe]/25 p-6 md:p-8 bg-gradient-to-br from-[#11234b]/90 via-[#11234b]/60 to-[#15172e] shadow-xl space-y-6">
           <div class="flex items-center justify-between flex-wrap gap-3">
@@ -170,16 +161,12 @@ const youtubeUrl = youtubeData.channel?.id
 
       <!-- Media Feed Section -->
       <section id="media-feed" class="space-y-6">
-        <!-- Filter Tabs & Search (no planning tab) -->
+        <!-- Filter Tabs & Search (no planning tab — schedule is always shown above) -->
         <MediaFilterTabs
           totalAll={allMedia.length}
           totalYoutube={youtubeItems.length}
           totalVods={twitchVodItems.length}
           totalClips={twitchClipItems.length}
-          hasMoreAll={hasMoreYoutube || hasMoreVods || hasMoreClips}
-          hasMoreYoutube={hasMoreYoutube}
-          hasMoreVods={hasMoreVods}
-          hasMoreClips={hasMoreClips}
         />
 
         <!-- Media Grid -->
@@ -199,19 +186,10 @@ const youtubeUrl = youtubeData.channel?.id
               </div>
               <h3 class="text-base font-semibold text-white">Aucune vidéo trouvée</h3>
               <p class="text-xs text-zinc-400 max-w-sm mx-auto">
-                Aucun média n'a été récupéré pour l'instant. Configurez vos identifiants dans <code class="text-purple-300">.env</code>.
+                Aucun média n'a été récupéré. Configurez vos identifiants dans <code class="text-purple-300">.env</code>.
               </p>
             </div>
           )}
-          <div class="flex justify-center pt-8">
-            <button
-              type="button"
-              id="load-more-btn"
-              class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30 hover:bg-[#38a5ff] transition-all"
-            >
-              Voir plus de médias
-            </button>
-          </div>
         </div>
 
         <!-- Empty State for Filters/Search -->
