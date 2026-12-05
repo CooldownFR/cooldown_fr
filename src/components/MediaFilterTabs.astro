@@ -14,9 +14,9 @@ const {
 } = Astro.props;
 ---
 
-<div class="w-full flex items-center justify-between flex-wrap gap-4 border-b border-[#008bfe]/20 pb-4">
+<div class="w-full flex items-center justify-between flex-wrap gap-3 rounded-2xl border border-white/10 bg-[#11234b]/60 p-2">
   <!-- Tabs Navigation -->
-  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full sm:w-auto" id="media-filter-buttons" role="tablist">
+  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1" id="media-filter-buttons" role="tablist">
     <button
       type="button"
       role="tab"
@@ -70,7 +70,7 @@ const {
       type="text"
       id="media-search-input"
       placeholder="Rechercher une vidéo, un clip..."
-      class="w-full pl-9 pr-3 py-2 text-xs bg-[#11234b]/80 border border-[#008bfe]/25 rounded-xl text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#008bfe] focus:border-transparent transition-all"
+      class="w-full pl-9 pr-3 py-2 text-xs bg-[#15172e]/80 border border-white/10 rounded-xl text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#008bfe] focus:border-transparent transition-all"
     />
   </div>
 </div>

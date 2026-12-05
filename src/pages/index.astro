@@ -4,11 +4,11 @@ export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import LiveBanner from '../components/LiveBanner.astro';
+import WebtvCard from '../components/WebtvCard.astro';
 import VideoCard from '../components/VideoCard.astro';
-import ScheduleCard from '../components/ScheduleCard.astro';
 import MediaFilterTabs from '../components/MediaFilterTabs.astro';
 import MediaPlayerModal from '../components/MediaPlayerModal.astro';
+import EventsSection from '../components/EventsSection.astro';
 import { GET as getTwitchData } from './api/twitch';
 import { GET as getYouTubeData } from './api/youtube';
 import type {
@@ -104,6 +104,7 @@ const twitchUrl = broadcaster?.login
 const youtubeUrl = youtubeData.channel?.id
   ? `https://youtube.com/channel/${youtubeData.channel.id}`
   : 'https://youtube.com/c/Cooldown';
+const discordUrl = 'https://discord.gg/ZyEXNeh';
 ---
 
 <Layout
@@ -115,52 +116,73 @@ const youtubeUrl = youtubeData.channel?.id
     <Header
       isLive={twitchData.isLive}
       broadcasterName={channelName}
-      twitchUrl={twitchUrl}
       youtubeUrl={youtubeUrl}
     />
 
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      <!-- Live Stream or Channel Hero Banner -->
-      <LiveBanner
-        isLive={twitchData.isLive}
-        liveStream={twitchData.liveStream}
-        broadcaster={broadcaster}
-      />
+    <!-- Main Content Container: feed on the left, WebTV / schedule / Discord sidebar on the right -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
+      <aside class="lg:order-2 min-w-0 space-y-6">
+      <!-- WebTV Twitch: live status, channel card and upcoming slots in one section -->
+      <div id="webtv" class="scroll-mt-24">
+        <WebtvCard
+          isLive={twitchData.isLive}
+          liveStream={twitchData.liveStream}
+          broadcaster={broadcaster}
+          segments={scheduleSegments}
+          twitchUrl={twitchUrl}
+        />
+      </div>
 
-      <!-- Stream Schedule — always visible when segments exist, unaffected by media filters -->
-      {scheduleSegments.length > 0 && (
-        <section class="rounded-3xl overflow-hidden border border-[#008bfe]/25 p-6 md:p-8 bg-gradient-to-br from-[#11234b]/90 via-[#11234b]/60 to-[#15172e] shadow-xl space-y-6">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center gap-3">
-              <span class="w-3 h-3 rounded-full bg-[#008bfe] animate-pulse"></span>
-              <h2 class="text-lg md:text-xl font-black text-white tracking-tight">
-                Planning des Streams &amp; Émissions
-              </h2>
-            </div>
-            <a
-              href={twitchUrl + '/schedule'}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs text-[#38a5ff] hover:text-white font-semibold transition-colors flex items-center gap-1"
-            >
-              <span>Calendrier complet sur Twitch</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
+      <!-- Discord community widget -->
+      <section id="discord" class="rounded-3xl overflow-hidden border border-[#008bfe]/25 p-5 bg-gradient-to-br from-[#11234b]/90 via-[#11234b]/60 to-[#15172e] shadow-xl space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <img src="/icons/Discord.svg" alt="" class="w-5 h-5" />
+            <h2 class="text-base font-black text-white tracking-tight">Discord</h2>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {scheduleSegments.map((segment) => (
-              <ScheduleCard segment={segment} />
-            ))}
-          </div>
-        </section>
-      )}
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#38a5ff]">Communauté</span>
+        </div>
+        <iframe
+          src="https://discord.com/widget?id=222435031476469761&amp;theme=dark"
+          width="350"
+          height="500"
+          allowtransparency="true"
+          frameborder="0"
+          sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+          title="Widget Discord Cooldown"
+          class="w-full rounded-xl"
+        ></iframe>
+      </section>
+      </aside>
 
       <!-- Media Feed Section -->
-      <section id="media-feed" class="space-y-6">
+      <section id="media-feed" class="lg:order-1 min-w-0 space-y-6">
+        <!-- Section title with social links -->
+        <div id="contenus" class="scroll-mt-24 flex items-end justify-between gap-4 flex-wrap">
+          <div class="space-y-1">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#38a5ff]">
+              <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">YouTube</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://instagram.com/cooldownfr" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://www.tiktok.com/@cooldownfr" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">TikTok</a>
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Nos derniers contenus</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-9 h-9 rounded-xl bg-[#11234b] border border-white/10 flex items-center justify-center hover:bg-[#008bfe] transition-colors">
+              <img src="/icons/YouTube.svg" alt="" class="w-4 h-4" />
+            </a>
+            <a href="https://instagram.com/cooldownfr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-xl bg-[#11234b] border border-white/10 flex items-center justify-center hover:bg-[#008bfe] transition-colors">
+              <img src="/icons/Instagram.svg" alt="" class="w-4 h-4" />
+            </a>
+            <a href="https://www.tiktok.com/@cooldownfr" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="w-9 h-9 rounded-xl bg-[#11234b] border border-white/10 flex items-center justify-center hover:bg-[#008bfe] transition-colors">
+              <img src="/icons/tiktok.svg" alt="" class="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+
         <!-- Filter Tabs & Search (no planning tab — schedule is always shown above) -->
         <MediaFilterTabs
           totalAll={allMedia.length}
@@ -172,7 +194,7 @@ const youtubeUrl = youtubeData.channel?.id
         <!-- Media Grid -->
         <div id="video-grid-section">
           {allMedia.length > 0 ? (
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {allMedia.map((item) => (
                 <VideoCard item={item} />
               ))}
@@ -205,7 +227,11 @@ const youtubeUrl = youtubeData.channel?.id
           </p>
         </div>
       </section>
+      </div>
     </main>
+
+    <!-- Upcoming events -->
+    <EventsSection discordUrl={discordUrl} />
 
     <!-- Footer -->
     <Footer

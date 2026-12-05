@@ -50,7 +50,7 @@ function getBestThumbnail(thumbnails: any): string {
 }
 
 /** Number of uploads returned to the page. */
-export const YOUTUBE_MAX_VIDEOS = 100;
+export const YOUTUBE_MAX_VIDEOS = 50;
 
 /** The YouTube Data API returns at most 50 items per request. */
 const YOUTUBE_API_MAX_RESULTS = 50;

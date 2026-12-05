@@ -67,7 +67,7 @@ export async function fetchTwitchClips(
   accessToken: string,
   broadcasterId: string
 ): Promise<{ clips: TwitchClip[]; hasMore: boolean }> {
-  const url = `https://api.twitch.tv/helix/clips?broadcaster_id=${encodeURIComponent(broadcasterId)}&first=100`;
+  const url = `https://api.twitch.tv/helix/clips?broadcaster_id=${encodeURIComponent(broadcasterId)}&first=50`;
   const response = await fetch(url, {
     headers: {
       'Client-Id': clientId,
@@ -107,7 +107,7 @@ export async function fetchTwitchVods(
 
   const results = await Promise.all(
     types.map(async (type) => {
-      const url = `https://api.twitch.tv/helix/videos?user_id=${encodeURIComponent(broadcasterId)}&first=100&type=${type}`;
+      const url = `https://api.twitch.tv/helix/videos?user_id=${encodeURIComponent(broadcasterId)}&first=50&type=${type}`;
       const response = await fetch(url, {
         headers: {
           'Client-Id': clientId,
