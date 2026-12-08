@@ -35,13 +35,12 @@ function parseIsoDurationToSeconds(iso: string | undefined): number | undefined 
   return parseInt(d, 10) * 86400 + parseInt(h, 10) * 3600 + parseInt(m, 10) * 60 + parseInt(s, 10);
 }
 
-/** Selects the highest available resolution thumbnail from YouTube snippet. */
+/** Selects a thumbnail sized for the media cards (480x360), avoiding oversized 1280x720 downloads. */
 function getBestThumbnail(thumbnails: YouTubeRawThumbnails | undefined): string {
   if (!thumbnails) return '';
   return (
-    thumbnails.maxres?.url ||
-    thumbnails.standard?.url ||
     thumbnails.high?.url ||
+    thumbnails.standard?.url ||
     thumbnails.medium?.url ||
     thumbnails.default?.url ||
     ''
