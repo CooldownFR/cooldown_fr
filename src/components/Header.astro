@@ -1,6 +1,7 @@
 ---
 interface Props {
   isLive?: boolean;
+  hasEvents?: boolean;
   broadcasterName?: string;
   youtubeUrl?: string;
   discordUrl?: string;
@@ -11,6 +12,7 @@ interface Props {
 
 const {
   isLive = false,
+  hasEvents = false,
   broadcasterName = 'Cooldown.fr',
   youtubeUrl = 'https://youtube.com/c/Cooldown',
   discordUrl = 'https://discord.gg/ZyEXNeh',
@@ -35,7 +37,7 @@ const {
     <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-300" aria-label="Navigation principale">
       <a href="#contenus" class="hover:text-white transition-colors">Contenus</a>
       <a href="#a-propos" class="hover:text-white transition-colors">À propos</a>
-      <a href="#evenements" class="hover:text-white transition-colors">Événements</a>
+      {hasEvents && <a href="#evenements" class="hover:text-white transition-colors">Événements</a>}
       <a href="#webtv" class="hover:text-white transition-colors">WebTV &amp; Discord</a>
     </nav>
 

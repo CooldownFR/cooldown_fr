@@ -125,6 +125,7 @@ const discordEvents = await getDiscordEvents();
     <!-- Header -->
     <Header
       isLive={twitchData.isLive}
+      hasEvents={discordEvents.length > 0}
       broadcasterName={channelName}
       youtubeUrl={youtubeUrl}
     />
