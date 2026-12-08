@@ -127,7 +127,7 @@ function toCard(guildId: string, event: DiscordScheduledEvent): DiscordEventCard
     description: description.length > 160 ? `${description.slice(0, 157)}…` : description,
     href,
     linkLabel: `${getLinkLabel(href)} →`,
-    imageUrl: event.image ? `https://cdn.discordapp.com/guild-events/${event.id}/${event.image}.png` : null,
+    imageUrl: event.image ? `https://cdn.discordapp.com/guild-events/${event.id}/${event.image}.png?size=64` : null,
   };
 }
 
