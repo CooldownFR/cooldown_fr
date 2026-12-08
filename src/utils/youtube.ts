@@ -14,13 +14,14 @@ import type {
  */
 export function getUploadsPlaylistId(channelId: string): string {
   const trimmed = channelId.trim();
-  if (trimmed.startsWith('UC')) {
-    return 'UU' + trimmed.slice(2);
-  }
-  if (trimmed.startsWith('UU')) {
-    return trimmed;
-  }
-  return trimmed;
+  return trimmed.startsWith('UC') ? 'UU' + trimmed.slice(2) : trimmed;
+}
+
+/**
+ * Calls the YouTube Data API. The key is sent in a header so it never appears in URLs or logs.
+ */
+function youtubeGet(url: string, apiKey: string): Promise<Response> {
+  return fetch(url, { headers: { 'X-goog-api-key': apiKey } });
 }
 
 /**
@@ -94,13 +95,15 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
     const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
     const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(
       uploadsPlaylistId
-    )}&maxResults=${YOUTUBE_API_MAX_RESULTS}${pageParam}&key=${encodeURIComponent(apiKey)}`;
+    )}&maxResults=${YOUTUBE_API_MAX_RESULTS}${pageParam}`;
 
-    const playlistResponse = await fetch(playlistUrl);
+    const playlistResponse = await youtubeGet(playlistUrl, apiKey);
     if (!playlistResponse.ok) {
+      // Log the upstream body server-side only; it is never returned to clients.
       const errorBody = await playlistResponse.text();
+      console.error(`YouTube playlistItems failed (${playlistResponse.status}):`, errorBody);
       if (rawItems.length === 0) {
-        throw new Error(`YouTube API error (${playlistResponse.status}): ${errorBody}`);
+        throw new Error(`YouTube API error (${playlistResponse.status})`);
       }
       console.warn(`YouTube playlist page failed (${playlistResponse.status}), using ${rawItems.length} videos.`);
       break;
@@ -129,8 +132,8 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
       try {
         const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${encodeURIComponent(
           batch.join(',')
-        )}&key=${encodeURIComponent(apiKey)}`;
-        const detailsRes = await fetch(detailsUrl);
+        )}`;
+        const detailsRes = await youtubeGet(detailsUrl, apiKey);
         if (!detailsRes.ok) return;
         const detailsData = await detailsRes.json();
         for (const v of detailsData.items || []) {
@@ -169,10 +172,8 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
   // Channel details: only the channel id is used (to link to the YouTube channel)
   let channelInfo: YouTubeChannelInfo | undefined = undefined;
   try {
-    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&id=${encodeURIComponent(
-      channelId
-    )}&key=${encodeURIComponent(apiKey)}`;
-    const chanRes = await fetch(channelUrl);
+    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&id=${encodeURIComponent(channelId)}`;
+    const chanRes = await youtubeGet(channelUrl, apiKey);
     if (chanRes.ok) {
       const chanData = await chanRes.json();
       if (chanData.items && chanData.items.length > 0) {
