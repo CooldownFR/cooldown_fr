@@ -1,18 +1,18 @@
 ---
 interface Props {
   totalYoutube: number;
-  totalInstagram: number;
-  totalTiktok: number;
   totalVods: number;
   totalClips: number;
+  instagramUrl?: string;
+  tiktokUrl?: string;
 }
 
 const {
   totalYoutube,
-  totalInstagram,
-  totalTiktok,
   totalVods,
   totalClips,
+  instagramUrl = 'https://instagram.com/cooldownfr',
+  tiktokUrl = 'https://www.tiktok.com/@cooldownfr',
 } = Astro.props;
 ---
 
@@ -32,31 +32,26 @@ const {
       </button>
     )}
 
-    {totalInstagram > 0 && (
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-filter="instagram"
-        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af]"></span>
-        Instagram ({totalInstagram})
-      </button>
-    )}
+    <!-- Instagram and TikTok are not fetched: their pills open the profile in a new tab -->
+    <a
+      href={instagramUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+    >
+      <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af]"></span>
+      Instagram
+    </a>
 
-    {totalTiktok > 0 && (
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-filter="tiktok"
-        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span class="w-2 h-2 rounded-full bg-[#25f4ee]"></span>
-        TikTok ({totalTiktok})
-      </button>
-    )}
+    <a
+      href={tiktokUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+    >
+      <span class="w-2 h-2 rounded-full bg-[#25f4ee]"></span>
+      TikTok
+    </a>
 
     {totalVods > 0 && (
       <button

@@ -11,29 +11,17 @@ const { item } = Astro.props;
 const isYouTube = item.platform === 'youtube';
 const isTwitchClip = item.platform === 'twitch-clip';
 const isTwitchVod = item.platform === 'twitch-vod';
-const isInstagram = item.platform === 'instagram';
-const isTiktok = item.platform === 'tiktok';
-// Instagram and TikTok can't be embedded in the player modal: their cards link to the original post
-const isExternal = isInstagram || isTiktok;
 
 const badgeColors = isYouTube
   ? 'bg-youtube text-white'
   : isTwitchClip
   ? 'bg-[#008bfe] text-white shadow-sm shadow-[#008bfe]/30'
-  : isInstagram
-  ? 'bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white'
-  : isTiktok
-  ? 'bg-black text-white border border-[#25f4ee]/40'
   : 'bg-[#11234b] text-purple-200 border border-purple-500/40';
 
 const platformLabel = isYouTube
   ? 'YouTube'
   : isTwitchClip
   ? 'Clip Twitch'
-  : isInstagram
-  ? 'Instagram'
-  : isTiktok
-  ? 'TikTok'
   : 'Replay Twitch';
 
 const formattedDuration = formatDuration(item.duration);
@@ -87,39 +75,23 @@ const overlayClass = "absolute inset-0 flex items-center justify-center opacity-
       </span>
     )}
 
-    <!-- Hover Play Button Icon Overlay: opens the player, or the original post for external platforms -->
-    {isExternal ? (
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class={overlayClass}
-        aria-label={`Ouvrir ${item.title}`}
-      >
-        <div class="w-14 h-14 rounded-full bg-white/90 text-zinc-950 flex items-center justify-center shadow-2xl transform scale-90 group-hover:scale-100 transition-transform">
-          <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </div>
-      </a>
-    ) : (
-      <button
-        type="button"
-        data-open-player
-        data-platform={item.platform}
-        data-embed-id={item.embedId}
-        data-title={item.title}
-        data-url={item.url}
-        class={overlayClass}
-        aria-label={`Play ${item.title}`}
-      >
-        <div class="w-14 h-14 rounded-full bg-white/90 text-zinc-950 flex items-center justify-center shadow-2xl transform scale-90 group-hover:scale-100 transition-transform">
-          <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </div>
-      </button>
-    )}
+    <!-- Hover Play Button Icon Overlay: opens the player -->
+    <button
+      type="button"
+      data-open-player
+      data-platform={item.platform}
+      data-embed-id={item.embedId}
+      data-title={item.title}
+      data-url={item.url}
+      class={overlayClass}
+      aria-label={`Play ${item.title}`}
+    >
+      <div class="w-14 h-14 rounded-full bg-white/90 text-zinc-950 flex items-center justify-center shadow-2xl transform scale-90 group-hover:scale-100 transition-transform">
+        <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </div>
+    </button>
   </div>
 
   <!-- Content Body -->
@@ -127,7 +99,7 @@ const overlayClass = "absolute inset-0 flex items-center justify-center opacity-
     <div class="space-y-1.5">
       <h3
         class="text-sm font-semibold text-zinc-100 line-clamp-2 group-hover:text-[#38a5ff] transition-colors leading-snug cursor-pointer"
-        data-open-player={isExternal ? undefined : true}
+        data-open-player
         data-platform={item.platform}
         data-embed-id={item.embedId}
         data-title={item.title}
