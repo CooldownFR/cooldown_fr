@@ -131,7 +131,7 @@ const discordEvents = await getDiscordEvents();
 
     <!-- Main Content Container: feed on the left, WebTV / schedule / Discord sidebar on the right -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start lg:items-stretch">
       <aside class="lg:order-2 min-w-0 space-y-6">
       <!-- WebTV Twitch: live status, channel card and upcoming slots in one section -->
       <div id="webtv" class="scroll-mt-24">
@@ -167,7 +167,7 @@ const discordEvents = await getDiscordEvents();
       </aside>
 
       <!-- Media Feed Section -->
-      <section id="media-feed" class="lg:order-1 min-w-0 space-y-6">
+      <section id="media-feed" class="lg:order-1 min-w-0 space-y-6 lg:flex lg:flex-col">
         <!-- Section title with social links -->
         <div id="contenus" class="scroll-mt-24 flex items-end justify-between gap-4 flex-wrap">
           <div class="space-y-1">
@@ -190,7 +190,9 @@ const discordEvents = await getDiscordEvents();
         />
 
         <!-- Media Grid -->
-        <div id="video-grid-section" class="max-h-[70vh] overflow-y-auto overscroll-contain pr-1">
+        <div class="lg:flex-1 lg:min-h-0 lg:relative">
+        <!-- Mobile: capped height. Desktop: fills the row so its bottom aligns with the sidebar -->
+        <div id="video-grid-section" class="max-h-[60vh] lg:max-h-none lg:absolute lg:inset-0 overflow-y-auto overscroll-contain pr-1">
           {allMedia.length > 0 ? (
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {allMedia.map((item) => (
@@ -210,6 +212,7 @@ const discordEvents = await getDiscordEvents();
               </p>
             </div>
           )}
+        </div>
         </div>
 
         <!-- Empty State for Filters/Search -->
