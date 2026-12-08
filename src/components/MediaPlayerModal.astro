@@ -111,10 +111,22 @@
 </div>
 
 <script>
-  // Declare Twitch global from SDK script
-  declare const Twitch: any;
+  // Minimal typings for the Twitch embed SDK loaded in Layout.astro
+  interface TwitchPlayer {
+    addEventListener(event: string, callback: () => void): void;
+    destroy?: () => void;
+  }
+  interface TwitchSdk {
+    Player: {
+      new (elementId: string, options: Record<string, unknown>): TwitchPlayer;
+      READY: string;
+    };
+  }
 
-  let currentTwitchPlayerInstance: any = null;
+  // Declare Twitch global from SDK script
+  declare const Twitch: TwitchSdk | undefined;
+
+  let currentTwitchPlayerInstance: TwitchPlayer | null = null;
 
   const modal = document.getElementById('media-player-modal') as HTMLElement | null;
   const modalTitle = document.getElementById('player-modal-title') as HTMLElement | null;
