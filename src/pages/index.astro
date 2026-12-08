@@ -11,6 +11,7 @@ import MediaPlayerModal from '../components/MediaPlayerModal.astro';
 import EventsSection from '../components/EventsSection.astro';
 import { GET as getTwitchData } from './api/twitch';
 import { GET as getYouTubeData } from './api/youtube';
+import { getDiscordEvents } from '../utils/discord';
 import { readEnv } from '../utils/env';
 import type {
   TwitchApiResponse,
@@ -112,7 +113,7 @@ const twitchUrl = broadcaster?.login
 const youtubeUrl = youtubeData.channel?.id
   ? `https://youtube.com/channel/${youtubeData.channel.id}`
   : 'https://youtube.com/c/Cooldown';
-const discordUrl = 'https://discord.gg/ZyEXNeh';
+const discordEvents = await getDiscordEvents();
 ---
 
 <Layout
@@ -239,7 +240,7 @@ const discordUrl = 'https://discord.gg/ZyEXNeh';
     </main>
 
     <!-- Upcoming events -->
-    <EventsSection discordUrl={discordUrl} />
+    {discordEvents.length > 0 && <EventsSection events={discordEvents} />}
 
     <!-- Footer -->
     <Footer

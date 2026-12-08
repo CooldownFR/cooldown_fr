@@ -86,6 +86,10 @@ TWITCH_BROADCASTER_ID=votre_broadcaster_id_numerique
 YOUTUBE_API_KEY=votre_cle_api_youtube
 YOUTUBE_CHANNEL_ID=UCxxxxxxxxxxxxxxxxxxxxxx
 
+# Événements Discord (optionnel : section masquée si absent)
+DISCORD_GUILD_ID=votre_id_serveur_discord
+DISCORD_BOT_TOKEN=votre_token_bot_discord
+
 # Ancienneté max (en mois) des replays et clips Twitch affichés (défaut : 1)
 CONTENT_MAX_AGE_MONTHS=1
 ```
