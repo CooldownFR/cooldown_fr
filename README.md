@@ -31,7 +31,8 @@ Ce projet centralise en temps réel les contenus de la chaîne **Twitch (`cooldo
   - **Twitch** : Intégration du **SDK Twitch Embedded Player** pour les replays et le direct, avec détection dynamique du nom de domaine parent (`parent`) pour les clips.
 - 🇫🇷 **Interface & Expérience Utilisateur** :
   - Thème sombre moderne aux couleurs de Cooldown, Twitch et YouTube avec effets glassmorphism.
-  - Filtres instantanés par onglets : *Tous les médias*, *YouTube*, *Replays Twitch*, *Clips*, *Planning*.
+  - Filtres instantanés par onglets : *YouTube*, *Instagram*, *TikTok*, *Replays Twitch*, *Clips* (un onglet sans contenu est masqué).
+  - Instagram (Graph API) et TikTok (Video List API) : jusqu'à **50 vidéos** récupérées en direct, avec ouverture du post d'origine.
   - Barre de recherche instantanée.
   - Mode démo automatique si les clés d'API ne sont pas encore renseignées dans `.env`.
 
@@ -86,11 +87,16 @@ TWITCH_BROADCASTER_ID=votre_broadcaster_id_numerique
 YOUTUBE_API_KEY=votre_cle_api_youtube
 YOUTUBE_CHANNEL_ID=UCxxxxxxxxxxxxxxxxxxxxxx
 
+# Configuration Instagram (Graph API) et TikTok (optionnel : section masquée si absent)
+INSTAGRAM_USER_ID=votre_id_compte_instagram_professionnel
+INSTAGRAM_ACCESS_TOKEN=votre_token_instagram
+TIKTOK_ACCESS_TOKEN=votre_token_tiktok
+
 # Événements Discord (optionnel : section masquée si absent)
 DISCORD_GUILD_ID=votre_id_serveur_discord
 DISCORD_BOT_TOKEN=votre_token_bot_discord
 
-# Ancienneté max (en mois) des replays et clips Twitch affichés (défaut : 1)
+# Ancienneté max (en mois) des replays, clips et posts affichés (défaut : 1)
 CONTENT_MAX_AGE_MONTHS=1
 ```
 

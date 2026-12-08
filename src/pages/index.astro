@@ -11,6 +11,7 @@ import MediaPlayerModal from '../components/MediaPlayerModal.astro';
 import EventsSection from '../components/EventsSection.astro';
 import { GET as getTwitchData } from './api/twitch';
 import { GET as getYouTubeData } from './api/youtube';
+import { getInstagramVideos, getTiktokVideos } from '../utils/social';
 import { getDiscordEvents } from '../utils/discord';
 import { readEnv } from '../utils/env';
 import type {
@@ -63,12 +64,15 @@ const youtubeItems: UnifiedMediaItem[] = (youtubeData.videos || []).map((v) => (
   embedId: v.videoId,
 }));
 
-// Twitch content is only shown when published within CONTENT_MAX_AGE_MONTHS (default 1)
+// Twitch, Instagram and TikTok content is only shown when published within CONTENT_MAX_AGE_MONTHS (default 1)
 const parsedMaxAgeMonths = parseInt(readEnv('CONTENT_MAX_AGE_MONTHS') ?? '', 10);
 const maxAgeMonths = Number.isFinite(parsedMaxAgeMonths) && parsedMaxAgeMonths > 0 ? parsedMaxAgeMonths : 1;
 const maxAgeCutoff = new Date();
 maxAgeCutoff.setMonth(maxAgeCutoff.getMonth() - maxAgeMonths);
 const isWithinMaxAge = (date: string) => new Date(date).getTime() >= maxAgeCutoff.getTime();
+
+const instagramItems: UnifiedMediaItem[] = (await getInstagramVideos()).filter((v) => isWithinMaxAge(v.publishedAt));
+const tiktokItems: UnifiedMediaItem[] = (await getTiktokVideos()).filter((v) => isWithinMaxAge(v.publishedAt));
 
 const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).filter((v) => isWithinMaxAge(v.publishedAt || v.createdAt)).map((v) => ({
   id: `vod-${v.id}`,
@@ -99,6 +103,8 @@ const twitchClipItems: UnifiedMediaItem[] = (twitchData.clips || []).filter((c) 
 // Combine and sort chronologically (most recent first)
 const allMedia: UnifiedMediaItem[] = [
   ...youtubeItems,
+  ...instagramItems,
+  ...tiktokItems,
   ...twitchVodItems,
   ...twitchClipItems,
 ].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
@@ -194,14 +200,15 @@ const discordEvents = await getDiscordEvents();
 
         <!-- Filter Tabs & Search (no planning tab — schedule is always shown above) -->
         <MediaFilterTabs
-          totalAll={allMedia.length}
           totalYoutube={youtubeItems.length}
+          totalInstagram={instagramItems.length}
+          totalTiktok={tiktokItems.length}
           totalVods={twitchVodItems.length}
           totalClips={twitchClipItems.length}
         />
 
         <!-- Media Grid -->
-        <div id="video-grid-section">
+        <div id="video-grid-section" class="max-h-[70vh] overflow-y-auto overscroll-contain pr-1">
           {allMedia.length > 0 ? (
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {allMedia.map((item) => (

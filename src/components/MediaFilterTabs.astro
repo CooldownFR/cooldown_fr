@@ -1,64 +1,88 @@
 ---
 interface Props {
-  totalAll: number;
   totalYoutube: number;
+  totalInstagram: number;
+  totalTiktok: number;
   totalVods: number;
   totalClips: number;
 }
 
 const {
-  totalAll,
   totalYoutube,
+  totalInstagram,
+  totalTiktok,
   totalVods,
   totalClips,
 } = Astro.props;
 ---
 
 <div class="w-full flex items-center justify-between flex-wrap gap-3 rounded-2xl border border-white/10 bg-[#11234b]/60 p-2">
-  <!-- Tabs Navigation -->
-  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1" id="media-filter-buttons" role="tablist">
-    <button
-      type="button"
-      role="tab"
-      aria-selected="true"
-      data-filter="all"
-      class="filter-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30"
-    >
-      Tous les médias ({totalAll})
-    </button>
+  <!-- Tabs Navigation: tabs without content are hidden -->
+  <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1" id="media-filter-buttons" role="tablist">
+    {totalYoutube > 0 && (
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-filter="youtube"
+        class="filter-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 bg-[#008bfe] text-white shadow-md shadow-[#008bfe]/30"
+      >
+        <span class="w-2 h-2 rounded-full bg-youtube"></span>
+        YouTube ({totalYoutube})
+      </button>
+    )}
 
-    <button
-      type="button"
-      role="tab"
-      aria-selected="false"
-      data-filter="youtube"
-      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
-    >
-      <span class="w-2 h-2 rounded-full bg-youtube"></span>
-      YouTube ({totalYoutube})
-    </button>
+    {totalInstagram > 0 && (
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-filter="instagram"
+        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+      >
+        <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af]"></span>
+        Instagram ({totalInstagram})
+      </button>
+    )}
 
-    <button
-      type="button"
-      role="tab"
-      aria-selected="false"
-      data-filter="twitch-vod"
-      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
-    >
-      <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-      Replays Twitch ({totalVods})
-    </button>
+    {totalTiktok > 0 && (
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-filter="tiktok"
+        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#25f4ee]"></span>
+        TikTok ({totalTiktok})
+      </button>
+    )}
 
-    <button
-      type="button"
-      role="tab"
-      aria-selected="false"
-      data-filter="twitch-clip"
-      class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
-    >
-      <span class="w-2 h-2 rounded-full bg-[#008bfe]"></span>
-      Clips ({totalClips})
-    </button>
+    {totalVods > 0 && (
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-filter="twitch-vod"
+        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+      >
+        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+        Replays Twitch ({totalVods})
+      </button>
+    )}
+
+    {totalClips > 0 && (
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-filter="twitch-clip"
+        class="filter-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white hover:bg-[#11234b] transition-all whitespace-nowrap flex items-center gap-1.5"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#008bfe]"></span>
+        Clips ({totalClips})
+      </button>
+    )}
   </div>
 
   <!-- Search / Quick Filter Input -->
@@ -81,7 +105,20 @@ const {
   const emptyState = document.getElementById('media-empty-state');
   const searchInput = document.getElementById('media-search-input') as HTMLInputElement | null;
 
-  let currentFilter = 'all';
+  const STORAGE_KEY = 'media-filter';
+  const DEFAULT_FILTER = filterBtns[0]?.getAttribute('data-filter') || '';
+  const validFilters = new Set(Array.from(filterBtns, (btn) => btn.getAttribute('data-filter') || ''));
+
+  function readSavedFilter(): string {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved && validFilters.has(saved) ? saved : DEFAULT_FILTER;
+    } catch {
+      return DEFAULT_FILTER;
+    }
+  }
+
+  let currentFilter = DEFAULT_FILTER;
   let searchQuery = '';
 
   function applyFilters() {
@@ -91,9 +128,7 @@ const {
       const platform = card.getAttribute('data-platform-type');
       const title = (card.querySelector('h3')?.textContent || '').toLowerCase();
 
-      const matchesFilter =
-        currentFilter === 'all' ||
-        currentFilter === platform;
+      const matchesFilter = currentFilter === platform;
 
       const matchesSearch =
         searchQuery === '' || title.includes(searchQuery.toLowerCase());
@@ -116,22 +151,39 @@ const {
     }
   }
 
+  function setActiveButton(filter: string) {
+    filterBtns.forEach((b) => {
+      const isActive = b.getAttribute('data-filter') === filter;
+      b.classList.toggle('active', isActive);
+      b.classList.toggle('bg-[#008bfe]', isActive);
+      b.classList.toggle('text-white', isActive);
+      b.classList.toggle('shadow-md', isActive);
+      b.classList.toggle('shadow-[#008bfe]/30', isActive);
+      b.classList.toggle('font-bold', isActive);
+      b.classList.toggle('font-semibold', !isActive);
+      b.classList.toggle('text-zinc-300', !isActive);
+      b.classList.toggle('hover:text-white', !isActive);
+      b.classList.toggle('hover:bg-[#11234b]', !isActive);
+      b.setAttribute('aria-selected', String(isActive));
+    });
+  }
+
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => {
-        b.classList.remove('active', 'bg-[#008bfe]', 'text-white', 'shadow-md', 'shadow-[#008bfe]/30', 'font-bold');
-        b.classList.add('text-zinc-300', 'hover:text-white', 'hover:bg-[#11234b]');
-        b.setAttribute('aria-selected', 'false');
-      });
-
-      btn.classList.add('active', 'bg-[#008bfe]', 'text-white', 'shadow-md', 'shadow-[#008bfe]/30', 'font-bold');
-      btn.classList.remove('text-zinc-300', 'hover:text-white', 'hover:bg-[#11234b]');
-      btn.setAttribute('aria-selected', 'true');
-
-      currentFilter = btn.getAttribute('data-filter') || 'all';
+      currentFilter = btn.getAttribute('data-filter') || DEFAULT_FILTER;
+      setActiveButton(currentFilter);
+      try {
+        localStorage.setItem(STORAGE_KEY, currentFilter);
+      } catch {
+        // Storage unavailable (e.g. privacy mode): selection still applies for this page view
+      }
       applyFilters();
     });
   });
+
+  currentFilter = readSavedFilter();
+  setActiveButton(currentFilter);
+  applyFilters();
 
   searchInput?.addEventListener('input', (e) => {
     searchQuery = (e.target as HTMLInputElement).value.trim();

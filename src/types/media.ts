@@ -94,7 +94,7 @@ export interface YouTubeApiResponse {
   error?: string;
 }
 
-export type MediaPlatform = 'youtube' | 'twitch-clip' | 'twitch-vod';
+export type MediaPlatform = 'youtube' | 'twitch-clip' | 'twitch-vod' | 'instagram' | 'tiktok';
 
 export interface UnifiedMediaItem {
   id: string;
@@ -104,7 +104,7 @@ export interface UnifiedMediaItem {
   thumbnail: string;
   publishedAt: string;
   url: string;
-  embedId: string; // YouTube videoId, Twitch clip id, or Twitch VOD id
+  embedId: string; // YouTube videoId, Twitch clip/VOD id, Instagram media id, or TikTok video id
   viewCount?: number;
   duration?: string | number;
   creatorName?: string;
