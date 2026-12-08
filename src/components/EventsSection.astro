@@ -18,8 +18,8 @@ const { events } = Astro.props;
     {events.map((event) => (
       <article class="glass-card rounded-2xl p-5 flex gap-5 items-start">
         <div class="relative overflow-hidden shrink-0 w-20 rounded-xl bg-[#008bfe] text-white flex flex-col items-center justify-center py-3 shadow-md shadow-[#008bfe]/30">
-          {event.imageUrl && (
-            <div aria-hidden="true" class="absolute inset-0 bg-center bg-no-repeat opacity-20" style={`background-image: url('${event.imageUrl}'); background-size: cover;`}></div>
+          {event.imageUrl && /^https:\/\//.test(event.imageUrl) && (
+            <img src={event.imageUrl} alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-20" />
           )}
           <span class="relative text-2xl font-black leading-none">{event.day}</span>
           <span class="relative text-[11px] font-bold uppercase tracking-wider mt-1">{event.month}</span>

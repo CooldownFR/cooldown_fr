@@ -192,14 +192,14 @@
 
     // 1. YouTube standard responsive iframe
     if (platform === 'youtube' && youtubeIframe) {
-      youtubeIframe.src = `https://www.youtube-nocookie.com/embed/${embedId}?autoplay=1&rel=0&modestbranding=1`;
+      youtubeIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(embedId)}?autoplay=1&rel=0&modestbranding=1`;
       youtubeIframe.classList.remove('hidden');
       if (loadingSpinner) loadingSpinner.classList.add('hidden');
     }
 
     // 2. Twitch Clip player
     else if (platform === 'twitch-clip' && twitchClipIframe) {
-      twitchClipIframe.src = `https://clips.twitch.tv/embed?clip=${encodeURIComponent(embedId)}&parent=${parentDomain}&autoplay=true`;
+      twitchClipIframe.src = `https://clips.twitch.tv/embed?clip=${encodeURIComponent(embedId)}&parent=${encodeURIComponent(parentDomain)}&autoplay=true`;
       twitchClipIframe.classList.remove('hidden');
       if (loadingSpinner) loadingSpinner.classList.add('hidden');
     }
@@ -237,7 +237,7 @@
 
   function fallbackTwitchVodIframe(vodId: string, parentDomain: string) {
     if (!twitchClipIframe) return;
-    twitchClipIframe.src = `https://player.twitch.tv/?video=${encodeURIComponent(vodId)}&parent=${parentDomain}&autoplay=true`;
+    twitchClipIframe.src = `https://player.twitch.tv/?video=${encodeURIComponent(vodId)}&parent=${encodeURIComponent(parentDomain)}&autoplay=true`;
     twitchClipIframe.classList.remove('hidden');
     if (loadingSpinner) loadingSpinner.classList.add('hidden');
   }
