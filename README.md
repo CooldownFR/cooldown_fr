@@ -85,6 +85,9 @@ TWITCH_BROADCASTER_ID=votre_broadcaster_id_numerique
 # Configuration YouTube (Google Cloud Console)
 YOUTUBE_API_KEY=votre_cle_api_youtube
 YOUTUBE_CHANNEL_ID=UCxxxxxxxxxxxxxxxxxxxxxx
+
+# Ancienneté max (en mois) des replays et clips Twitch affichés (défaut : 1)
+CONTENT_MAX_AGE_MONTHS=1
 ```
 
 > 💡 **Astuce :** Si vous lancez le projet sans `.env`, le site fonctionnera automatiquement en **Mode Aperçu** avec des données de démonstration typiques de Cooldown (Early Gamer, sessions multijoueur, dossiers tests).

@@ -11,6 +11,7 @@ import MediaPlayerModal from '../components/MediaPlayerModal.astro';
 import EventsSection from '../components/EventsSection.astro';
 import { GET as getTwitchData } from './api/twitch';
 import { GET as getYouTubeData } from './api/youtube';
+import { readEnv } from '../utils/env';
 import type {
   TwitchApiResponse,
   YouTubeApiResponse,
@@ -61,7 +62,14 @@ const youtubeItems: UnifiedMediaItem[] = (youtubeData.videos || []).map((v) => (
   embedId: v.videoId,
 }));
 
-const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).map((v) => ({
+// Twitch content is only shown when published within CONTENT_MAX_AGE_MONTHS (default 1)
+const parsedMaxAgeMonths = parseInt(readEnv('CONTENT_MAX_AGE_MONTHS') ?? '', 10);
+const maxAgeMonths = Number.isFinite(parsedMaxAgeMonths) && parsedMaxAgeMonths > 0 ? parsedMaxAgeMonths : 1;
+const maxAgeCutoff = new Date();
+maxAgeCutoff.setMonth(maxAgeCutoff.getMonth() - maxAgeMonths);
+const isWithinMaxAge = (date: string) => new Date(date).getTime() >= maxAgeCutoff.getTime();
+
+const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).filter((v) => isWithinMaxAge(v.publishedAt || v.createdAt)).map((v) => ({
   id: `vod-${v.id}`,
   platform: 'twitch-vod',
   title: v.title,
@@ -74,7 +82,7 @@ const twitchVodItems: UnifiedMediaItem[] = (twitchData.vods || []).map((v) => ({
   duration: v.duration,
 }));
 
-const twitchClipItems: UnifiedMediaItem[] = (twitchData.clips || []).map((c) => ({
+const twitchClipItems: UnifiedMediaItem[] = (twitchData.clips || []).filter((c) => isWithinMaxAge(c.createdAt)).map((c) => ({
   id: `clip-${c.id}`,
   platform: 'twitch-clip',
   title: c.title,
