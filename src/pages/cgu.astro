@@ -1,0 +1,72 @@
+---
+export const prerender = true;
+
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Conditions d'utilisation — Cooldown.fr"
+  description="Conditions d'utilisation du site Cooldown.fr."
+>
+  <Header />
+  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6 text-zinc-300 leading-relaxed">
+    <h1 class="text-3xl font-black text-white tracking-tight">Conditions d'utilisation</h1>
+    <p class="text-sm text-zinc-400">Dernière mise à jour : 8 décembre 2026</p>
+
+    <h2 class="text-xl font-bold text-white pt-4">1. Objet</h2>
+    <p>
+      Le site Cooldown.fr présente les contenus de la communauté Cooldown : vidéos YouTube, replays et clips Twitch,
+      planning des streams et événements Discord. L'utilisation du site implique l'acceptation des présentes conditions.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">2. Accès au site</h2>
+    <p>
+      Le site est accessible gratuitement. Aucun compte n'est nécessaire pour le consulter. Nous pouvons modifier,
+      suspendre ou interrompre tout ou partie du site à tout moment, notamment pour maintenance.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">3. Contenus tiers</h2>
+    <p>
+      Les vidéos, clips, replays et événements affichés proviennent de services tiers (YouTube, Twitch, Discord).
+      Ils restent soumis aux conditions et à la politique de confidentialité de ces plateformes. Nous ne sommes pas
+      responsables de leur disponibilité ni de leur contenu.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">4. Propriété intellectuelle</h2>
+    <p>
+      Les textes, logos et visuels de Cooldown.fr sont protégés. Toute reproduction non autorisée est interdite.
+      Les contenus vidéo restent la propriété de leurs auteurs et de leurs plateformes respectives.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">5. Comportement attendu</h2>
+    <p>
+      Il est interdit de tenter de perturber le fonctionnement du site, de contourner ses mesures de sécurité ou
+      d'exploiter ses interfaces de manière abusive.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">6. Responsabilité</h2>
+    <p>
+      Les informations publiées sont fournies à titre indicatif. Nous nous efforçons de les maintenir à jour, sans
+      garantie d'exhaustivité ni d'absence d'erreur.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">7. Données personnelles</h2>
+    <p>
+      Le traitement des données est décrit dans notre <a href="/confidentialite" class="text-[#38a5ff] hover:text-white underline">politique de confidentialité</a>.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">8. Modifications</h2>
+    <p>
+      Les présentes conditions peuvent être modifiées à tout moment. La version en ligne fait foi.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">9. Droit applicable</h2>
+    <p>
+      Les présentes conditions sont régies par le droit français. Pour toute question, vous pouvez nous contacter
+      via notre <a href="https://discord.gg/ZyEXNeh" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">serveur Discord</a>.
+    </p>
+  </main>
+  <Footer />
+</Layout>

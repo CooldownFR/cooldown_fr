@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Politique de confidentialité — Cooldown.fr"
+  description="Politique de confidentialité du site Cooldown.fr."
+>
+  <Header />
+  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6 text-zinc-300 leading-relaxed">
+    <h1 class="text-3xl font-black text-white tracking-tight">Politique de confidentialité</h1>
+    <p class="text-sm text-zinc-400">Dernière mise à jour : 8 décembre 2026</p>
+
+    <h2 class="text-xl font-bold text-white pt-4">1. Données collectées</h2>
+    <p>
+      Cooldown.fr ne demande aucun compte, aucune inscription et ne collecte aucune donnée d'identification directe.
+      Le site ne dispose pas de base de données de visiteurs.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">2. Mesure d'audience</h2>
+    <p>
+      Le site utilise Vercel Web Analytics pour mesurer la fréquentation de manière agrégée. Cette mesure n'utilise
+      pas de cookies et ne sert pas à identifier les visiteurs.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">3. Stockage local</h2>
+    <p>
+      Votre navigateur conserve une seule préférence : le filtre de contenu choisi (vidéos, clips, replays). Cette
+      information reste sur votre appareil et n'est jamais transmise à nos serveurs.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">4. Contenus intégrés</h2>
+    <p>
+      Les lecteurs vidéo (YouTube, Twitch) et le widget Discord sont fournis par des tiers. Lorsque vous les lancez,
+      ces services peuvent recevoir votre adresse IP et déposer leurs propres cookies. Leurs traitements sont décrits
+      dans leurs politiques de confidentialité respectives :
+    </p>
+    <ul class="list-disc pl-6 space-y-1">
+      <li>
+        <a href="https://www.twitch.tv/p/fr-fr/legal/privacy-notice/" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">Twitch</a>
+      </li>
+      <li>
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">YouTube (Google)</a>
+      </li>
+      <li>
+        <a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">Discord</a>
+      </li>
+    </ul>
+
+    <h2 class="text-xl font-bold text-white pt-4">5. Hébergement</h2>
+    <p>
+      Le site est hébergé par Vercel, qui peut traiter des journaux techniques (adresse IP, date, page consultée) pour
+      assurer la sécurité et le bon fonctionnement du service.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">6. Vos droits</h2>
+    <p>
+      Conformément au RGPD et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification,
+      d'effacement et d'opposition. Pour l'exercer, contactez-nous via notre
+      <a href="https://discord.gg/ZyEXNeh" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">serveur Discord</a>.
+      Vous pouvez aussi introduire une réclamation auprès de la <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" class="text-[#38a5ff] hover:text-white underline">CNIL</a>.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">7. Cookies</h2>
+    <p>
+      Cooldown.fr n'utilise pas de cookies propres. Des cookies peuvent provenir des contenus tiers listés ci-dessus,
+      et vous pouvez les refuser ou les supprimer dans les paramètres de votre navigateur.
+    </p>
+
+    <h2 class="text-xl font-bold text-white pt-4">8. Modifications</h2>
+    <p>
+      Cette politique peut être mise à jour. La version publiée sur cette page fait foi.
+    </p>
+  </main>
+  <Footer />
+</Layout>
