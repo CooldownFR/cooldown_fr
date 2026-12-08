@@ -35,10 +35,8 @@ function parseIsoDurationToSeconds(iso: string | undefined): number | undefined 
   return parseInt(d, 10) * 86400 + parseInt(h, 10) * 3600 + parseInt(m, 10) * 60 + parseInt(s, 10);
 }
 
-/**
- * Selects the highest available resolution thumbnail from YouTube snippet.
- */
-function getBestThumbnail(thumbnails: any): string {
+/** Selects the highest available resolution thumbnail from YouTube snippet. */
+function getBestThumbnail(thumbnails: YouTubeRawThumbnails | undefined): string {
   if (!thumbnails) return '';
   return (
     thumbnails.maxres?.url ||
@@ -60,6 +58,40 @@ const YOUTUBE_API_MAX_RESULTS = 50;
 const YOUTUBE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type YouTubeUploads = { videos: YouTubeVideo[]; channel?: YouTubeChannelInfo; hasMore: boolean };
+
+interface YouTubeRawThumbnail {
+  url?: string;
+}
+
+interface YouTubeRawThumbnails {
+  maxres?: YouTubeRawThumbnail;
+  standard?: YouTubeRawThumbnail;
+  high?: YouTubeRawThumbnail;
+  medium?: YouTubeRawThumbnail;
+  default?: YouTubeRawThumbnail;
+}
+
+interface YouTubeRawPlaylistItem {
+  id?: string;
+  contentDetails?: { videoId?: string };
+  snippet?: {
+    title?: string;
+    description?: string;
+    publishedAt?: string;
+    thumbnails?: YouTubeRawThumbnails;
+    resourceId?: { videoId?: string };
+  };
+}
+
+interface YouTubeRawVideo {
+  id: string;
+  contentDetails?: { duration?: string };
+}
+
+interface YouTubeListResponse<T> {
+  items?: T[];
+  nextPageToken?: string;
+}
 
 let uploadsCache: { value: YouTubeUploads; expiresAt: number } | null = null;
 let uploadsRequest: Promise<YouTubeUploads> | null = null;
@@ -87,7 +119,7 @@ export function fetchYouTubeUploads(apiKey: string, channelId: string): Promise<
 
 async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<YouTubeUploads> {
   const uploadsPlaylistId = getUploadsPlaylistId(channelId);
-  const rawItems: any[] = [];
+  const rawItems: YouTubeRawPlaylistItem[] = [];
   let pageToken: string | undefined;
 
   // playlistItems returns at most 50 items per page, so follow nextPageToken until we have enough.
@@ -109,7 +141,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
       break;
     }
 
-    const playlistData = await playlistResponse.json();
+    const playlistData = (await playlistResponse.json()) as YouTubeListResponse<YouTubeRawPlaylistItem>;
     rawItems.push(...(playlistData.items || []));
     pageToken = playlistData.nextPageToken;
   } while (pageToken && rawItems.length < YOUTUBE_MAX_VIDEOS);
@@ -118,7 +150,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
   rawItems.splice(YOUTUBE_MAX_VIDEOS);
 
   const videoIds: string[] = rawItems
-    .map((item: any) => item.contentDetails?.videoId || item.snippet?.resourceId?.videoId)
+    .map((item) => item.contentDetails?.videoId || item.snippet?.resourceId?.videoId)
     .filter((id: string | undefined): id is string => !!id);
 
   // playlistItems does not expose durations, so query the videos endpoint in batches of 50, in parallel.
@@ -135,7 +167,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
         )}`;
         const detailsRes = await youtubeGet(detailsUrl, apiKey);
         if (!detailsRes.ok) return;
-        const detailsData = await detailsRes.json();
+        const detailsData = (await detailsRes.json()) as YouTubeListResponse<YouTubeRawVideo>;
         for (const v of detailsData.items || []) {
           durationById.set(v.id, parseIsoDurationToSeconds(v.contentDetails?.duration));
         }
@@ -146,18 +178,18 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
   );
 
   const videos: YouTubeVideo[] = rawItems
-    .map((item: any): YouTubeVideo | null => {
+    .map((item): YouTubeVideo | null => {
       const snippet = item.snippet;
       const videoId =
         item.contentDetails?.videoId || snippet?.resourceId?.videoId;
 
       // Filter out private or deleted videos
-      if (!videoId || snippet?.title === 'Private video' || snippet?.title === 'Deleted video') {
+      if (!snippet || !videoId || snippet.title === 'Private video' || snippet.title === 'Deleted video') {
         return null;
       }
 
       return {
-        id: item.id,
+        id: item.id ?? videoId,
         videoId,
         title: snippet.title || 'Untitled Video',
         description: snippet.description || '',
@@ -175,7 +207,7 @@ async function loadYouTubeUploads(apiKey: string, channelId: string): Promise<Yo
     const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&id=${encodeURIComponent(channelId)}`;
     const chanRes = await youtubeGet(channelUrl, apiKey);
     if (chanRes.ok) {
-      const chanData = await chanRes.json();
+      const chanData = (await chanRes.json()) as YouTubeListResponse<{ id: string }>;
       if (chanData.items && chanData.items.length > 0) {
         channelInfo = { id: chanData.items[0].id };
       }

@@ -10,8 +10,8 @@ import MediaFilterTabs from '../components/MediaFilterTabs.astro';
 import MediaPlayerModal from '../components/MediaPlayerModal.astro';
 import AboutSection from '../components/AboutSection.astro';
 import EventsSection from '../components/EventsSection.astro';
-import { GET as getTwitchData } from './api/twitch';
-import { GET as getYouTubeData } from './api/youtube';
+import { loadTwitchResponse } from './api/twitch';
+import { loadYouTubeResponse } from './api/youtube';
 import { getDiscordEvents } from '../utils/discord';
 import { readEnv } from '../utils/env';
 import type {
@@ -25,9 +25,9 @@ let twitchData: TwitchApiResponse;
 let youtubeData: YouTubeApiResponse;
 
 try {
-  const twitchResponse = await getTwitchData(Astro as any);
+  const twitchResponse = await loadTwitchResponse();
   twitchData = (await twitchResponse.json()) as TwitchApiResponse;
-} catch (e: any) {
+} catch (e: unknown) {
   console.error('Failed to load Twitch API data:', e);
   twitchData = {
     success: false,
@@ -36,19 +36,19 @@ try {
     schedule: { segments: [], vacation: null },
     isLive: false,
     liveStream: null,
-    error: e.message,
+    error: e instanceof Error ? e.message : String(e),
   };
 }
 
 try {
-  const youtubeResponse = await getYouTubeData(Astro as any);
+  const youtubeResponse = await loadYouTubeResponse();
   youtubeData = (await youtubeResponse.json()) as YouTubeApiResponse;
-} catch (e: any) {
+} catch (e: unknown) {
   console.error('Failed to load YouTube API data:', e);
   youtubeData = {
     success: false,
     videos: [],
-    error: e.message,
+    error: e instanceof Error ? e.message : String(e),
   };
 }
 
@@ -124,7 +124,6 @@ const discordEvents = await getDiscordEvents();
   <div class="min-h-screen flex flex-col" id="top">
     <!-- Header -->
     <Header
-      isLive={twitchData.isLive}
       hasEvents={discordEvents.length > 0}
       broadcasterName={channelName}
       youtubeUrl={youtubeUrl}
@@ -159,10 +158,9 @@ const discordEvents = await getDiscordEvents();
           width="350"
           height="500"
           allowtransparency="true"
-          frameborder="0"
           sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
           title="Widget Discord Cooldown"
-          class="w-full rounded-xl"
+          class="w-full rounded-xl border-0"
         ></iframe>
       </section>
       </aside>

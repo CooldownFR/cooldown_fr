@@ -17,6 +17,65 @@ interface TwitchTokenResponse {
   token_type: string;
 }
 
+/** Helix list responses wrap rows in `data` and paginate with `pagination.cursor`. */
+interface TwitchPage<T> {
+  data?: T[];
+  pagination?: { cursor?: string };
+}
+
+interface TwitchRawClip {
+  id: string;
+  url: string;
+  creator_name: string;
+  title: string;
+  view_count: number;
+  created_at: string;
+  thumbnail_url: string;
+  duration: number;
+}
+
+interface TwitchRawVod {
+  id: string;
+  title: string;
+  description?: string;
+  created_at: string;
+  published_at: string;
+  url: string;
+  thumbnail_url: string;
+  view_count: number;
+  duration: string;
+}
+
+interface TwitchRawSegment {
+  id: string;
+  start_time: string;
+  end_time: string;
+  title: string;
+  category?: { name?: string } | null;
+  is_recurring?: boolean;
+}
+
+interface TwitchRawSchedule {
+  segments?: TwitchRawSegment[];
+  vacation?: { start_time: string; end_time: string } | null;
+}
+
+interface TwitchRawUser {
+  id: string;
+  login: string;
+  display_name: string;
+  profile_image_url: string;
+  description: string;
+}
+
+interface TwitchRawStream {
+  id: string;
+  game_name: string;
+  title: string;
+  started_at: string;
+  thumbnail_url: string;
+}
+
 /**
  * Generates an OAuth App Access Token using Twitch Client Credentials flow.
  */
@@ -60,7 +119,7 @@ function sanitizeThumbnailUrl(templateUrl: string, width = 640, height = 360): s
 }
 
 /**
- * Fetches the 10 latest clips for a broadcaster.
+ * Fetches up to 50 of the latest clips for a broadcaster.
  */
 export async function fetchTwitchClips(
   clientId: string,
@@ -79,10 +138,10 @@ export async function fetchTwitchClips(
     return { clips: [], hasMore: false };
   }
 
-  const data = await response.json();
+  const data = (await response.json()) as TwitchPage<TwitchRawClip>;
   const rawClips = data.data || [];
 
-  return { clips: rawClips.map((clip: any) => ({
+  return { clips: rawClips.map((clip) => ({
     id: clip.id,
     url: clip.url,
     creatorName: clip.creator_name,
@@ -114,28 +173,28 @@ export async function fetchTwitchVods(
           Authorization: `Bearer ${accessToken}`,
         },
       });
-      if (!response.ok) return { items: [] as any[], hasMore: false };
-      const data = await response.json();
-      return { items: (data.data || []) as any[], hasMore: Boolean(data.pagination?.cursor) };
+      if (!response.ok) return { items: [] as TwitchRawVod[], hasMore: false };
+      const data = (await response.json()) as TwitchPage<TwitchRawVod>;
+      return { items: data.data || [], hasMore: Boolean(data.pagination?.cursor) };
     })
   );
 
   const hasMore = results.some((r) => r.hasMore);
   const seen = new Set<string>();
-  const rawVideos = results.flatMap((r) => r.items).filter((vod: any) => {
+  const rawVideos = results.flatMap((r) => r.items).filter((vod) => {
     if (seen.has(vod.id)) return false;
     seen.add(vod.id);
     return true;
   });
 
   rawVideos.sort(
-    (a: any, b: any) =>
+    (a, b) =>
       new Date(b.published_at || b.created_at).getTime() -
       new Date(a.published_at || a.created_at).getTime()
   );
 
   return {
-    vods: rawVideos.map((vod: any) => ({
+    vods: rawVideos.map((vod) => ({
     id: vod.id,
     title: vod.title,
     description: vod.description || '',
@@ -183,13 +242,15 @@ export async function fetchTwitchSchedule(
     };
   }
 
-  const data = await response.json();
-  const scheduleData = data.data || {};
+  const data = (await response.json()) as { data?: TwitchRawSchedule };
+  const scheduleData: TwitchRawSchedule = data.data || {};
   const rawSegments = scheduleData.segments || [];
 
   return {
-    vacation: scheduleData.vacation || null,
-    segments: rawSegments.map((segment: any) => ({
+    vacation: scheduleData.vacation
+      ? { startTime: scheduleData.vacation.start_time, endTime: scheduleData.vacation.end_time }
+      : null,
+    segments: rawSegments.map((segment) => ({
       id: segment.id,
       startTime: segment.start_time,
       endTime: segment.end_time,
@@ -220,7 +281,7 @@ export async function fetchTwitchBroadcasterInfo(
 
     let broadcaster: TwitchBroadcaster | undefined = undefined;
     if (userRes.ok) {
-      const userData = await userRes.json();
+      const userData = (await userRes.json()) as TwitchPage<TwitchRawUser>;
       if (userData.data && userData.data.length > 0) {
         const u = userData.data[0];
         broadcaster = {
@@ -235,7 +296,7 @@ export async function fetchTwitchBroadcasterInfo(
 
     let liveStream: TwitchLiveStream | null = null;
     if (streamRes.ok) {
-      const streamData = await streamRes.json();
+      const streamData = (await streamRes.json()) as TwitchPage<TwitchRawStream>;
       if (streamData.data && streamData.data.length > 0) {
         const s = streamData.data[0];
         liveStream = {

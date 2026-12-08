@@ -15,7 +15,8 @@ export const prerender = false;
 const TWITCH_CACHE_TTL_MS = 60 * 1000;
 let twitchCache: { body: string; expiresAt: number } | null = null;
 
-export const GET: APIRoute = async () => {
+/** Builds the aggregated Twitch payload (cached for TWITCH_CACHE_TTL_MS). Used by GET and the homepage. */
+export async function loadTwitchResponse(): Promise<Response> {
   const clientId = readEnv('TWITCH_CLIENT_ID');
   const clientSecret = readEnv('TWITCH_CLIENT_SECRET');
   const broadcasterId = readEnv('TWITCH_BROADCASTER_ID');
@@ -74,7 +75,7 @@ export const GET: APIRoute = async () => {
         'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=180',
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error handling /api/twitch request:', error);
     return new Response(
       JSON.stringify({
@@ -92,4 +93,6 @@ export const GET: APIRoute = async () => {
       }
     );
   }
-};
+}
+
+export const GET: APIRoute = () => loadTwitchResponse();

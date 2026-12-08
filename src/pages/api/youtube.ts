@@ -5,7 +5,8 @@ import { readEnv } from '../../utils/env';
 
 export const prerender = false;
 
-export const GET: APIRoute = async () => {
+/** Builds the YouTube uploads payload. Used by GET and the homepage. */
+export async function loadYouTubeResponse(): Promise<Response> {
   const apiKey = readEnv('YOUTUBE_API_KEY');
   const channelId = readEnv('YOUTUBE_CHANNEL_ID');
 
@@ -37,7 +38,7 @@ export const GET: APIRoute = async () => {
         'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error handling /api/youtube request:', error);
     return new Response(
       JSON.stringify({
@@ -51,4 +52,6 @@ export const GET: APIRoute = async () => {
       }
     );
   }
-};
+}
+
+export const GET: APIRoute = () => loadYouTubeResponse();
