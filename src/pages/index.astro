@@ -8,6 +8,7 @@ import WebtvCard from '../components/WebtvCard.astro';
 import VideoCard from '../components/VideoCard.astro';
 import MediaFilterTabs from '../components/MediaFilterTabs.astro';
 import MediaPlayerModal from '../components/MediaPlayerModal.astro';
+import AboutSection from '../components/AboutSection.astro';
 import EventsSection from '../components/EventsSection.astro';
 import { GET as getTwitchData } from './api/twitch';
 import { GET as getYouTubeData } from './api/youtube';
@@ -226,6 +227,9 @@ const discordEvents = await getDiscordEvents();
       </section>
       </div>
     </main>
+
+    <!-- About the association -->
+    <AboutSection />
 
     <!-- Upcoming events -->
     {discordEvents.length > 0 && <EventsSection events={discordEvents} />}

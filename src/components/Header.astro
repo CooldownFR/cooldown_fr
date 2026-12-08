@@ -6,6 +6,7 @@ interface Props {
   discordUrl?: string;
   instagramUrl?: string;
   tiktokUrl?: string;
+  steamUrl?: string;
 }
 
 const {
@@ -15,6 +16,7 @@ const {
   discordUrl = 'https://discord.gg/ZyEXNeh',
   instagramUrl = 'https://instagram.com/cooldownfr',
   tiktokUrl = 'https://www.tiktok.com/@cooldownfr',
+  steamUrl = 'https://store.steampowered.com/curator/9692184-Communaut%C3%A9-Cooldown',
 } = Astro.props;
 ---
 
@@ -32,6 +34,7 @@ const {
     <!-- Section Navigation -->
     <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-300" aria-label="Navigation principale">
       <a href="#contenus" class="hover:text-white transition-colors">Contenus</a>
+      <a href="#a-propos" class="hover:text-white transition-colors">À propos</a>
       <a href="#evenements" class="hover:text-white transition-colors">Événements</a>
       <a href="#webtv" class="hover:text-white transition-colors">WebTV &amp; Discord</a>
     </nav>
@@ -69,6 +72,17 @@ const {
         title="TikTok"
       >
         <img src="/icons/tiktok.svg" alt="TikTok" class="w-4 h-4" />
+      </a>
+
+      <!-- Steam Button -->
+      <a
+        href={steamUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-2 rounded-xl bg-[#15172e] hover:bg-[#171a21]/50 text-zinc-300 hover:text-white border border-white/10 hover:border-white/30 transition-all"
+        title="Steam (Communauté Cooldown)"
+      >
+        <img src="/icons/Steam.svg" alt="Steam" class="w-4 h-4" />
       </a>
 
       <!-- Discord Link -->
