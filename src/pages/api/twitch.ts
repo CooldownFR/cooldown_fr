@@ -7,6 +7,7 @@ import {
   fetchTwitchBroadcasterInfo,
 } from '../../utils/twitch';
 import type { TwitchApiResponse } from '../../types/media';
+import { readEnv } from '../../utils/env';
 
 export const prerender = false;
 
@@ -15,10 +16,9 @@ const TWITCH_CACHE_TTL_MS = 60 * 1000;
 let twitchCache: { body: string; expiresAt: number } | null = null;
 
 export const GET: APIRoute = async () => {
-  const env = (import.meta as any).env || {};
-  const clientId = env.TWITCH_CLIENT_ID || process.env.TWITCH_CLIENT_ID;
-  const clientSecret = env.TWITCH_CLIENT_SECRET || process.env.TWITCH_CLIENT_SECRET;
-  const broadcasterId = env.TWITCH_BROADCASTER_ID || process.env.TWITCH_BROADCASTER_ID;
+  const clientId = readEnv('TWITCH_CLIENT_ID');
+  const clientSecret = readEnv('TWITCH_CLIENT_SECRET');
+  const broadcasterId = readEnv('TWITCH_BROADCASTER_ID');
 
   // Return a 500 error if credentials are missing — no mock fallback
   if (!clientId || !clientSecret || !broadcasterId) {
@@ -79,7 +79,7 @@ export const GET: APIRoute = async () => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || 'Failed to fetch Twitch media',
+        error: 'Failed to fetch Twitch media',
         clips: [],
         vods: [],
         schedule: { segments: [], vacation: null },

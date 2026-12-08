@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
 import { fetchYouTubeUploads } from '../../utils/youtube';
 import type { YouTubeApiResponse } from '../../types/media';
+import { readEnv } from '../../utils/env';
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
-  const env = (import.meta as any).env || {};
-  const apiKey = env.YOUTUBE_API_KEY || process.env.YOUTUBE_API_KEY;
-  const channelId = env.YOUTUBE_CHANNEL_ID || process.env.YOUTUBE_CHANNEL_ID;
+  const apiKey = readEnv('YOUTUBE_API_KEY');
+  const channelId = readEnv('YOUTUBE_CHANNEL_ID');
 
   // Return a 500 error if credentials are missing — no mock fallback
   if (!apiKey || !channelId) {
@@ -42,7 +42,7 @@ export const GET: APIRoute = async () => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || 'Failed to fetch YouTube uploads',
+        error: 'Failed to fetch YouTube uploads',
         videos: [],
       }),
       {
