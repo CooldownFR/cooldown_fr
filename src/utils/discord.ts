@@ -131,15 +131,43 @@ function toCard(guildId: string, event: DiscordScheduledEvent): DiscordEventCard
   };
 }
 
-async function loadDiscordEvents(guildId: string, botToken: string): Promise<DiscordEventCard[]> {
-  const res = await fetch(`${DISCORD_API_BASE}/guilds/${encodeURIComponent(guildId)}/scheduled-events`, {
-    headers: { Authorization: `Bot ${botToken}` },
-  });
-  if (!res.ok) {
-    throw new Error(`Discord API error (${res.status}): ${await res.text()}`);
-  }
-  const events: DiscordScheduledEvent[] = await res.json();
+const REQUEST_TIMEOUT_MS = 8000;
+const MAX_ATTEMPTS = 3;
+/** Last successful response is reused on failure for this long, so a transient Discord error does not hide the section. */
+const STALE_CACHE_MS = 60 * 60 * 1000;
 
+let lastGoodResponse: { fetchedAt: number; events: DiscordScheduledEvent[] } | null = null;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Fetches the guild's scheduled events, retrying timeouts, network errors, 429 and 5xx responses. */
+async function fetchScheduledEvents(guildId: string, botToken: string): Promise<DiscordScheduledEvent[]> {
+  const url = `${DISCORD_API_BASE}/guilds/${encodeURIComponent(guildId)}/scheduled-events`;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    let retryDelayMs = 500 * attempt;
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bot ${botToken}` },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (res.ok) return (await res.json()) as DiscordScheduledEvent[];
+
+      lastError = new Error(`Discord API error (${res.status}): ${await res.text()}`);
+      if (res.status !== 429 && res.status < 500) break;
+      const retryAfterSec = Number(res.headers.get('retry-after'));
+      if (retryAfterSec > 0) retryDelayMs = Math.min(retryAfterSec * 1000, 3000);
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < MAX_ATTEMPTS) await sleep(retryDelayMs);
+  }
+
+  throw lastError;
+}
+
+function toUpcomingCards(guildId: string, events: DiscordScheduledEvent[]): DiscordEventCard[] {
   return events
     .filter((e) => e.status === STATUS_SCHEDULED || e.status === STATUS_ACTIVE)
     .sort((a, b) => new Date(a.scheduled_start_time).getTime() - new Date(b.scheduled_start_time).getTime())
@@ -147,16 +175,21 @@ async function loadDiscordEvents(guildId: string, botToken: string): Promise<Dis
     .map((e) => toCard(guildId, e));
 }
 
-/** Upcoming and live scheduled events of the configured Discord server, fetched on every call. Empty when env vars are unset. */
+/** Upcoming and live scheduled events of the configured Discord server. Empty when env vars are unset or Discord is unreachable. */
 export async function getDiscordEvents(): Promise<DiscordEventCard[]> {
   const guildId = readEnv('DISCORD_GUILD_ID');
   const botToken = readEnv('DISCORD_BOT_TOKEN');
   if (!guildId || !botToken) return [];
 
   try {
-    return await loadDiscordEvents(guildId, botToken);
+    const events = await fetchScheduledEvents(guildId, botToken);
+    lastGoodResponse = { fetchedAt: Date.now(), events };
+    return toUpcomingCards(guildId, events);
   } catch (err) {
     console.error('Failed to load Discord events:', err);
+    if (lastGoodResponse && Date.now() - lastGoodResponse.fetchedAt < STALE_CACHE_MS) {
+      return toUpcomingCards(guildId, lastGoodResponse.events);
+    }
     return [];
   }
 }
