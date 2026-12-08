@@ -4,18 +4,19 @@ import { formatDuration, formatRelativeTime } from '../utils/formatters';
 
 interface Props {
   item: UnifiedMediaItem;
+  hiddenByDefault?: boolean;
 }
 
-const { item } = Astro.props;
+const { item, hiddenByDefault = false } = Astro.props;
 
 const isYouTube = item.platform === 'youtube';
 const isTwitchClip = item.platform === 'twitch-clip';
 const isTwitchVod = item.platform === 'twitch-vod';
 
 const badgeColors = isYouTube
-  ? 'bg-youtube text-white'
+  ? 'bg-youtube-hover text-white'
   : isTwitchClip
-  ? 'bg-[#008bfe] text-white shadow-sm shadow-[#008bfe]/30'
+  ? 'bg-[#0070cf] text-white shadow-sm shadow-[#008bfe]/30'
   : 'bg-[#11234b] text-purple-200 border border-purple-500/40';
 
 const platformLabel = isYouTube
@@ -37,6 +38,7 @@ const overlayClass = "absolute inset-0 flex items-center justify-center opacity-
   class="group relative flex flex-col rounded-2xl glass-card overflow-hidden hover:border-[#008bfe]/60 focus-within:ring-2 focus-within:ring-[#008bfe]"
   data-media-item
   data-platform-type={item.platform}
+  style={hiddenByDefault ? 'display: none' : undefined}
 >
   <!-- Thumbnail Container -->
   <div class="relative aspect-video w-full overflow-hidden bg-zinc-950">
